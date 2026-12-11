@@ -1,0 +1,6 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+
+# Nothing here should ever hold secrets; GoalPage has no backend and no keys.
