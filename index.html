@@ -11,6 +11,16 @@
 <body>
 
 <!-- ============ Header: logo centre · streak + sound right ============ -->
+<!-- ============ Flashy attention banner (top, centred) ============ -->
+<div class="flash-banner" role="region" aria-label="GoalPage">
+  <div class="flash-edge" aria-hidden="true"></div>
+  <div class="flash-inner">
+    <span class="flash-spark" aria-hidden="true">✦</span>
+    <p class="flash-text">SAVE THIS PAGE&nbsp;—&nbsp;DON'T LOSE YOUR STREAK</p>
+    <span class="flash-spark" aria-hidden="true">✦</span>
+  </div>
+</div>
+
 <header class="site-header">
   <div class="shell header-inner">
     <a class="brand" href="./">
@@ -66,7 +76,7 @@
     <section class="hero" aria-labelledby="heroTitle">
       <div class="signal-bar" id="trafficRail" data-mode="auto">
         <span class="signal-lamps" aria-hidden="true">
-          <span class="lamp lamp-red"></span>
+          <span class="lamp lamp-red is-lit"></span>
           <span class="lamp lamp-amber"></span>
           <span class="lamp lamp-green"></span>
         </span>

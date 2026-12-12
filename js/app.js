@@ -377,8 +377,29 @@ var FEATURED_SITES = [
     renderSignalMode();
   }
 
-  /* The lamps cycle red -> amber -> green in turn while the light is on;
-     switch it off and it freezes on whatever state today is actually in. */
+  /* Browsers pause CSS animations in a background tab and some setups never
+     run them at all, so the red -> amber -> green cycle is driven from the
+     same JavaScript clock that updates the timers. CSS only draws it. */
+  var LAMP_STEP_MS = 1600;      // each lamp gets this long, then goes out
+  var LAMP_ORDER = ["is-red", "is-amber", "is-green"];
+  var lampTickAt = 0, lampStep = 0;
+
+  function stepLamps(force) {
+    if (state.lightOn === false) return;
+    var now = Date.now();
+    if (!force && now - lampTickAt < LAMP_STEP_MS) return;
+    if (force) lampStep = 0;
+    else lampStep = (lampStep + 1) % LAMP_ORDER.length;
+    lampTickAt = now;
+
+    var on = LAMP_ORDER[lampStep];
+    var lamps = el.trafficRail.querySelectorAll(".lamp");
+    var map = { "is-red": 0, "is-amber": 1, "is-green": 2 };
+    for (var i = 0; i < lamps.length; i++) {
+      lamps[i].classList.toggle("is-lit", i === map[on]);
+    }
+  }
+
   function renderSignalMode() {
     var on = state.lightOn !== false;
     el.trafficRail.dataset.mode = on ? "auto" : "off";
@@ -386,6 +407,8 @@ var FEATURED_SITES = [
     el.signalToggle.title = on ? "Stop the light flashing" : "Let the light flash again";
     el.signalToggle.setAttribute("aria-label", el.signalToggle.title);
     el.signalToggleText.textContent = on ? "Light on" : "Light off";
+    el.trafficRail.classList.toggle("is-cycling", on);
+    if (on) stepLamps(true);
   }
 
   function render(at) {
@@ -425,6 +448,7 @@ var FEATURED_SITES = [
       renderProgress(at);
       if (p.done > 0 && p.pct >= 100) touchStreak(true);
     }
+    if (view === "dashboard") stepLamps(false);
     checkAlarm();
   }
 
