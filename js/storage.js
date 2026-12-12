@@ -1,32 +1,30 @@
 /* ==========================================================================
    GoalPage — storage.js
-   Client-side persistence engine. No backend, no accounts, nothing sent
-   anywhere: everything stays on the visitor's own computer.
+   No-login, no-server persistence. Nothing is ever sent anywhere: every
+   visitor's setup lives in their own browser.
 
-   Layers, from most to least durable:
-     1. localStorage            — automatic, every change (baseline)
-     2. Linked PC file          — File System Access API, silent background writes
-     3. Downloaded backup .json — manual, for browsers without the FS API
-     4. Bookmark link (#data=)  — setup only, survives browser storage wipes
-     5. Team template .json     — tasks + timers, no personal completion data
+   Two layers, and that is all:
+     1. localStorage      — automatic on every change (the "log back in and
+                            everything is there" experience)
+     2. Backup / bookmark — one-click .json copy, or the whole setup encoded
+                            in a URL, so a cleared browser can be restored
+
+   Everything here is origin-relative and uses no absolute paths, so the same
+   files run unchanged from github.io/goalpage, yoursite.com/goalpage or
+   yoursite.com/ — see README.
    ========================================================================== */
 (function (global) {
   "use strict";
 
-  var KEY = "goalpage.v1";
-  var FILE_NAME = "goalpage-save.json";
-  var TEMPLATE_KIND = "goalpage-team-template";
+  var KEY = "goalpage.v3";
+  var LEGACY_KEYS = [];   // v1 boards had different slots — start clean
   var BACKUP_KIND = "goalpage-backup";
-
   var SLOT_COUNT = 15;
 
   /* ---------- small utils ---------- */
   function nowMs() { return Date.now(); }
-
   function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
-
   function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
-
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
 
   /* Local calendar day key, e.g. "2026-02-14" (local time, not UTC). */
@@ -57,25 +55,19 @@
     try { var u = new URL(normUrl(raw)); return !!u.hostname && u.hostname.indexOf(".") > 0; } catch (e) { return false; }
   }
 
-  /* ---------- task model ---------- */
-  var DEFAULT_TASKS = [
-    { title: "Send email on Herculist", url: "https://herculist.com", cooldownHours: 12 },
-    { title: "Send email on LeadsLeap to current leads", url: "https://leadsleap.com", cooldownHours: 24 }
-  ];
+  /* ---------- slots ----------
+     15 slots: 1-9 are the featured traffic sources, 10-15 are the user's own.
+     Featured slots keep their title and URL (they are the routine); the user
+     can still change the cooldown on every one of them. */
+  var FEATURED_COUNT = 9;
+  var CUSTOM_START = 10;      // 1-based slot number of the first custom slot
 
   function blankTask() {
-    return { title: "", url: "", cooldownHours: 24, lastDone: null };
+    return { title: "", url: "", cooldownHours: 24, lastDone: null, locked: false };
   }
 
-  function defaultTasks() {
-    var out = [];
-    for (var i = 0; i < SLOT_COUNT; i++) {
-      var d = DEFAULT_TASKS[i];
-      out.push(d
-        ? { title: d.title, url: d.url, cooldownHours: d.cooldownHours, lastDone: null }
-        : blankTask());
-    }
-    return out;
+  function featuredTask(site) {
+    return { title: site.title, url: site.url, cooldownHours: site.cooldownHours, lastDone: null, locked: true };
   }
 
   function sanitizeTask(raw) {
@@ -87,7 +79,8 @@
       title: typeof t.title === "string" ? t.title.slice(0, 90) : "",
       url: typeof t.url === "string" ? t.url.slice(0, 500) : "",
       cooldownHours: clamp(hours, 1, 24 * 365),
-      lastDone: isFinite(lastDone) && lastDone > 0 ? lastDone : null
+      lastDone: isFinite(lastDone) && lastDone > 0 ? lastDone : null,
+      locked: !!t.locked
     };
   }
 
@@ -103,39 +96,65 @@
     var count = Number(s.count);
     var lastFullDay = typeof s.lastFullDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.lastFullDay)
       ? s.lastFullDay : null;
+    return { count: isFinite(count) && count > 0 ? Math.floor(count) : 0, lastFullDay: lastFullDay };
+  }
+
+  function sanitizeAlarm(raw) {
+    var a = raw && typeof raw === "object" ? raw : {};
+    var t = typeof a.time === "string" && /^\d{2}:\d{2}$/.test(a.time) ? a.time : "09:00";
     return {
-      count: isFinite(count) && count > 0 ? Math.floor(count) : 0,
-      lastFullDay: lastFullDay
+      enabled: !!a.enabled,
+      time: t,
+      message: typeof a.message === "string" && a.message.trim()
+        ? a.message.slice(0, 160)
+        : "Time to take action — your goals won't hit themselves.",
+      lastFiredDay: typeof a.lastFiredDay === "string" ? a.lastFiredDay : null
     };
   }
 
-  function emptyState() {
+  /* ---------- defaults ---------- */
+  function defaultTasks(featuredSites) {
+    var out = [];
+    for (var i = 0; i < SLOT_COUNT; i++) {
+      if (i < FEATURED_COUNT) {
+        var site = (featuredSites && featuredSites[i]) || { title: "Traffic Site " + (i + 1), url: "", cooldownHours: 24 };
+        out.push(featuredTask(site));
+      } else {
+        out.push(blankTask());
+      }
+    }
+    return out;
+  }
+
+  function emptyState(featuredSites) {
     return {
-      version: 1,
+      version: 2,
       app: "GoalPage",
-      tasks: defaultTasks(),
+      tasks: defaultTasks(featuredSites),
       streak: { count: 0, lastFullDay: null },
       muted: false,
+      alarm: sanitizeAlarm(null),
       savedAt: nowMs()
     };
   }
 
-  /* Accepts a state object, a backup file, or a team template. */
-  function normalizeState(raw) {
+  /* Accepts a state object or a backup file. */
+  function normalizeState(raw, featuredSites) {
     var src = raw && typeof raw === "object" ? raw : {};
     if (src.data && typeof src.data === "object" && Array.isArray(src.data.tasks)) src = src.data;
-    var base = emptyState();
+    var base = emptyState(featuredSites);
     return {
-      version: 1,
+      version: 2,
       app: "GoalPage",
       tasks: Array.isArray(src.tasks) ? sanitizeTasks(src.tasks) : base.tasks,
       streak: sanitizeStreak(src.streak),
       muted: !!src.muted,
+      alarm: sanitizeAlarm(src.alarm),
       savedAt: nowMs()
     };
   }
 
-  /* ---------- task maths (shared by app.js) ---------- */
+  /* ---------- task maths ---------- */
   function isFilled(task) {
     return !!(task && (String(task.title).trim() || String(task.url).trim()));
   }
@@ -161,14 +180,20 @@
       var task = tasks[i];
       if (!isFilled(task)) { empty++; continue; }
       if (nextDueAt(task) > t) done++;
-      else ready++;   // never opened yet, or its cooldown has run out
+      else ready++;
     }
     var total = done + ready;
-    var pct = total > 0 ? Math.round((done / total) * 100) : 0;
-    return { done: done, ready: ready, waiting: ready, empty: empty, total: total, pct: pct };
+    return {
+      done: done,
+      ready: ready,
+      waiting: ready,
+      empty: empty,
+      total: total,
+      pct: total > 0 ? Math.round((done / total) * 100) : 0
+    };
   }
 
-  /* ---------- localStorage layer ---------- */
+  /* ---------- localStorage ---------- */
   function hasLocalStorage() {
     try {
       var k = "__goalpage_test__";
@@ -178,13 +203,24 @@
     } catch (e) { return false; }
   }
 
-  function readLocal() {
+  function readLocal(featuredSites) {
     try {
       var raw = localStorage.getItem(KEY);
-      if (!raw) return null;
-      var parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.tasks)) return null;
-      return normalizeState(parsed);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.tasks)) return normalizeState(parsed, featuredSites);
+      }
+      for (var i = 0; i < LEGACY_KEYS.length; i++) {
+        var old = localStorage.getItem(LEGACY_KEYS[i]);
+        if (!old) continue;
+        var prev = JSON.parse(old);
+        if (prev && Array.isArray(prev.tasks)) {
+          var migrated = normalizeState(prev, featuredSites);
+          writeLocal(migrated);
+          return migrated;
+        }
+      }
+      return null;
     } catch (e) { return null; }
   }
 
@@ -192,12 +228,12 @@
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
       return true;
-    } catch (e) {
-      return false;
-    }
+    } catch (e) { return false; }
   }
 
-  /* ---------- URL hash layer (#data=base64) ---------- */
+  /* ---------- bookmark link (#data=base64) ----------
+     The setup only: no completion timers, no streak, so a link can be shared
+     and still restores exactly what the user configured. */
   function toBase64Url(str) {
     var bytes = new TextEncoder().encode(str);
     var bin = "";
@@ -214,18 +250,14 @@
     return new TextDecoder().decode(bytes);
   }
 
-  /* Only the setup travels in a link — no personal completion timers. */
   function encodeShareable(state) {
-    var payload = {
-      v: 1,
-      t: state.tasks.map(function (t) {
-        return [String(t.title || ""), String(t.url || ""), t.cooldownHours];
-      })
-    };
-    return toBase64Url(JSON.stringify(payload));
+    return toBase64Url(JSON.stringify({
+      v: 2,
+      t: state.tasks.map(function (t) { return [String(t.title || ""), String(t.url || ""), t.cooldownHours]; })
+    }));
   }
 
-  function decodeShareable(hash) {
+  function decodeShareable(hash, featuredSites) {
     var h = String(hash || "").replace(/^#/, "");
     var m = h.match(/(?:^|&)data=([^&]+)/);
     if (!m) return null;
@@ -235,43 +267,41 @@
       var tasks = [];
       for (var i = 0; i < SLOT_COUNT; i++) {
         var r = rows[i];
-        tasks.push(r
-          ? sanitizeTask({ title: r[0], url: r[1], cooldownHours: r[2], lastDone: null })
-          : blankTask());
+        if (r) {
+          tasks.push(sanitizeTask({
+            title: r[0],
+            url: r[1],
+            cooldownHours: r[2],
+            locked: i < FEATURED_COUNT
+          }));
+        } else {
+          tasks.push(i < FEATURED_COUNT
+            ? featuredTask(featuredSites[i] || { title: "Traffic Site " + (i + 1), url: "", cooldownHours: 24 })
+            : blankTask());
+        }
       }
       return tasks;
     } catch (e) { return null; }
   }
 
+  /* Origin-relative on purpose: the same code works on github.io, your own
+     domain, a subfolder, or a local file. */
   function bookmarkUrl(state) {
-    var base = location.origin + location.pathname;
-    return base + "#data=" + encodeShareable(state);
+    return location.origin + location.pathname + "#data=" + encodeShareable(state);
   }
 
-  /* ---------- file payloads ---------- */
+  /* ---------- backup file ---------- */
   function backupPayload(state) {
     return {
       kind: BACKUP_KIND,
       app: "GoalPage",
       by: "Troy Pringle",
-      version: 1,
+      version: 2,
       exportedAt: new Date(nowMs()).toISOString(),
       tasks: clone(state.tasks),
       streak: clone(state.streak),
-      muted: !!state.muted
-    };
-  }
-
-  function templatePayload(state) {
-    return {
-      kind: TEMPLATE_KIND,
-      app: "GoalPage",
-      by: "Troy Pringle",
-      version: 1,
-      exportedAt: new Date(nowMs()).toISOString(),
-      tasks: state.tasks.map(function (t) {
-        return { title: t.title, url: t.url, cooldownHours: t.cooldownHours };
-      })
+      muted: !!state.muted,
+      alarm: clone(state.alarm)
     };
   }
 
@@ -280,130 +310,20 @@
     return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + "-" + pad2(d.getHours()) + pad2(d.getMinutes());
   }
 
-  /* Parse any GoalPage JSON the user picks. Throws on junk. */
   function parseImport(text) {
     var data = JSON.parse(String(text));
-    var kind = data && data.kind;
     var tasks;
     if (Array.isArray(data)) tasks = sanitizeTasks(data);
     else if (data && Array.isArray(data.tasks)) tasks = sanitizeTasks(data.tasks);
     else throw new Error("This file has no task list.");
-
-    var isTemplate = kind === TEMPLATE_KIND;
-    if (isTemplate) {
-      // A team template never carries personal completion state.
-      tasks = tasks.map(function (t) { return { title: t.title, url: t.url, cooldownHours: t.cooldownHours, lastDone: null }; });
-    }
     return {
-      kind: isTemplate ? "template" : "backup",
       tasks: tasks,
-      streak: isTemplate ? { count: 0, lastFullDay: null } : sanitizeStreak(data && data.streak),
-      muted: isTemplate ? false : !!(data && data.muted)
+      streak: sanitizeStreak(data && data.streak),
+      muted: !!(data && data.muted),
+      alarm: sanitizeAlarm(data && data.alarm)
     };
   }
 
-  /* ---------- File System Access API ---------- */
-  function supportsFileSystem() {
-    return typeof global.showSaveFilePicker === "function" && typeof global.showOpenFilePicker === "function";
-  }
-
-  var PICKER_TYPES = [{
-    description: "GoalPage save file",
-    accept: { "application/json": [".json"] }
-  }];
-
-  /* Kept in memory only — the browser remembers the permission itself. */
-  var fileHandle = null;
-  var fileTimer = null;
-  var filePending = null;
-  var listeners = [];
-
-  function emit(evt) {
-    for (var i = 0; i < listeners.length; i++) {
-      try { listeners[i](evt); } catch (e) { /* a bad listener must not break saving */ }
-    }
-  }
-
-  function onChange(fn) {
-    if (typeof fn === "function") listeners.push(fn);
-  }
-
-  function fileName() {
-    return fileHandle ? fileHandle.name : "";
-  }
-
-  async function ensurePermission(handle, write) {
-    if (!handle || typeof handle.queryPermission !== "function") return true;
-    var opts = { mode: write ? "readwrite" : "read" };
-    if ((await handle.queryPermission(opts)) === "granted") return true;
-    return (await handle.requestPermission(opts)) === "granted";
-  }
-
-  async function writeFile(state) {
-    if (!fileHandle) return;
-    try {
-      if (!(await ensurePermission(fileHandle, true))) {
-        emit({ type: "file-error", message: "Permission to write the save file was declined." });
-        return;
-      }
-      var w = await fileHandle.createWritable();
-      await w.write(JSON.stringify(backupPayload(state), null, 2));
-      await w.close();
-      emit({ type: "file-saved", name: fileHandle.name, at: nowMs() });
-    } catch (e) {
-      emit({ type: "file-error", message: (e && e.message) || "Could not write the save file." });
-    }
-  }
-
-  /* Debounced: many quick edits (e.g. ticking several tasks) = one write. */
-  function queueFileWrite(state) {
-    if (!fileHandle) return;
-    filePending = state;
-    clearTimeout(fileTimer);
-    emit({ type: "file-saving", name: fileHandle.name });
-    fileTimer = setTimeout(function () {
-      var s = filePending;
-      filePending = null;
-      if (s) writeFile(s);
-    }, 350);
-  }
-
-  async function linkFile(state) {
-    if (!supportsFileSystem()) throw new Error("This browser cannot auto-save to a file.");
-    var handle = await global.showSaveFilePicker({
-      suggestedName: FILE_NAME,
-      types: PICKER_TYPES,
-      excludeAcceptAllOption: false
-    });
-    fileHandle = handle;
-    await writeFile(state);
-    emit({ type: "file-linked", name: handle.name });
-    return handle.name;
-  }
-
-  async function loadFile() {
-    if (!supportsFileSystem()) throw new Error("This browser cannot open a file directly.");
-    var handles = await global.showOpenFilePicker({ types: PICKER_TYPES, multiple: false });
-    var handle = handles[0];
-    if (!handle) throw new Error("No file chosen.");
-    if (!(await ensurePermission(handle, true))) throw new Error("Read permission was declined.");
-    var file = await handle.getFile();
-    var parsed = parseImport(await file.text());
-    fileHandle = handle;
-    emit({ type: "file-linked", name: handle.name });
-    return parsed;
-  }
-
-  function unlinkFile() {
-    fileHandle = null;
-    clearTimeout(fileTimer);
-    filePending = null;
-    emit({ type: "file-unlinked" });
-  }
-
-  function linkedFileName() { return fileName(); }
-
-  /* ---------- manual download (fallback path) ---------- */
   function downloadJson(obj, filename) {
     var blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
     var url = URL.createObjectURL(blob);
@@ -420,22 +340,22 @@
   /* ---------- public API ---------- */
   global.GoalPageStorage = {
     SLOT_COUNT: SLOT_COUNT,
+    FEATURED_COUNT: FEATURED_COUNT,
+    CUSTOM_START: CUSTOM_START,
     STORAGE_KEY: KEY,
 
-    // state
     emptyState: emptyState,
     defaultTasks: defaultTasks,
     blankTask: blankTask,
+    featuredTask: featuredTask,
     normalizeState: normalizeState,
     sanitizeTask: sanitizeTask,
     clone: clone,
 
-    // local layer
     hasLocalStorage: hasLocalStorage,
     readLocal: readLocal,
     writeLocal: writeLocal,
 
-    // maths
     isFilled: isFilled,
     isReady: isReady,
     isCompleted: isCompleted,
@@ -444,30 +364,17 @@
     dayKey: dayKey,
     yesterdayKey: yesterdayKey,
 
-    // urls
     normUrl: normUrl,
     hostOf: hostOf,
     isValidUrl: isValidUrl,
 
-    // share / bookmark
     encodeShareable: encodeShareable,
     decodeShareable: decodeShareable,
     bookmarkUrl: bookmarkUrl,
 
-    // files
     backupPayload: backupPayload,
-    templatePayload: templatePayload,
     parseImport: parseImport,
     downloadJson: downloadJson,
-    fileStamp: fileStamp,
-
-    // File System Access API
-    supportsFileSystem: supportsFileSystem,
-    linkFile: linkFile,
-    loadFile: loadFile,
-    unlinkFile: unlinkFile,
-    linkedFileName: linkedFileName,
-    queueFileWrite: queueFileWrite,
-    onChange: onChange
+    fileStamp: fileStamp
   };
 })(window);

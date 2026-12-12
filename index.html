@@ -5,118 +5,206 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>GoalPage — Daily Task &amp; Safelist Tracker</title>
-<meta name="description" content="GoalPage: 15 priority marketing task slots with cooldown timers, daily streak and live progress. Created by Troy Pringle.">
+<meta name="description" content="GoalPage: 15 priority marketing task slots with smart cooldown timers, a daily streak and a daily action alarm. Created by Troy Pringle.">
 <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
 
-<!-- ============ Header ============ -->
+<!-- ============ Header (logo left · streak + sound right) ============ -->
 <header class="site-header">
   <div class="shell header-inner">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">G</div>
-      <div class="brand-text">
-        <h1 class="brand-title">GoalPage</h1>
-        <p class="brand-sub">Created by Troy Pringle</p>
-      </div>
-    </div>
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">G</span>
+      <span class="brand-text">
+        <span class="brand-title">GoalPage</span>
+        <span class="brand-sub">Created by Troy Pringle</span>
+      </span>
+    </a>
 
-    <div class="header-badges">
+    <div class="header-right">
       <div class="streak-badge" id="streakBadge" title="Days in a row you hit 100%">
-        <span class="streak-flame" aria-hidden="true">🔥</span>
+        <span aria-hidden="true">🔥</span>
         <span>Daily Streak: <b id="streakCount">0</b> Days</span>
       </div>
       <button class="icon-btn" id="soundToggle" type="button" aria-pressed="true"
-              title="Mute the 100% celebration chime" aria-label="Mute celebration chime">
+              title="Mute the celebration chime" aria-label="Mute celebration chime">
         <span id="soundIcon" aria-hidden="true">🔊</span>
       </button>
     </div>
   </div>
 </header>
 
-<main class="shell" id="main">
+<div class="shell page-grid">
 
-  <!-- ============ Progress ============ -->
-  <section class="progress-card" aria-live="polite">
-    <div class="progress-top">
-      <p class="progress-msg" id="progressMsg">0% completed today.</p>
-      <div class="progress-pct" id="progressPct">0<small>%</small></div>
-    </div>
+  <!-- ============ LEFT SIDEBAR ============ -->
+  <aside class="sidebar sidebar-left" aria-label="Tools">
 
-    <div class="progress-track">
-      <div class="progress-bar" id="progressBar" role="progressbar"
-           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
-           aria-label="Today's completed goals">
-        <i id="progressFill"></i>
+    <!-- Daily alarm -->
+    <section class="widget" aria-labelledby="alarmTitle">
+      <div class="widget-head">
+        <h2 id="alarmTitle">Daily Action Alarm</h2>
+        <button class="icon-btn gear" id="gearBtn" type="button"
+                aria-expanded="false" aria-controls="saveDrawer"
+                title="Save &amp; backup options" aria-label="Save and backup options">⚙️</button>
       </div>
-    </div>
 
-    <ul class="progress-stats">
-      <li><b id="statDone">0</b><span>Done</span></li>
-      <li><b id="statReady">0</b><span>Ready now</span></li>
-      <li><b id="statWaiting">0</b><span>On cooldown</span></li>
-      <li><b id="statEmpty">15</b><span>Empty slots</span></li>
-    </ul>
+      <!-- ⚙️ Save & backup drawer (hidden until the gear is pressed) -->
+      <div class="save-drawer" id="saveDrawer" hidden>
+        <p class="drawer-note">Your board saves itself in this browser. Keep a copy for safety.</p>
+        <button class="btn btn-purple btn-block" id="bookmarkBtn" type="button">Copy Personal Bookmark Link</button>
+        <button class="btn btn-ghost btn-block" id="downloadBtn" type="button">Download Backup (.json)</button>
+        <button class="btn btn-ghost btn-block" id="restoreBtn" type="button">Restore Backup (.json)</button>
+        <p class="drawer-hint" id="drawerHint">Bookmark the copied link — it restores your setup even if the browser wipes its storage.</p>
+      </div>
 
-    <div class="progress-actions">
-      <button class="btn btn-ghost" id="openAllBtn" type="button">Open all ready tasks</button>
-      <button class="btn btn-ghost" id="resetDayBtn" type="button">Reset day</button>
-      <button class="btn btn-ghost btn-quiet" id="startOverBtn" type="button" title="Clear all 15 slots and start from the example tasks">Start over</button>
-    </div>
-  </section>
+      <div class="alarm-body">
+        <label class="alarm-toggle">
+          <input type="checkbox" id="alarmEnabled">
+          <span class="switch" aria-hidden="true"></span>
+          <span>Remind me daily</span>
+        </label>
 
-  <!-- ============ Save & backup ============ -->
-  <section class="panel" aria-labelledby="saveTitle">
-    <div class="panel-head">
-      <h2 id="saveTitle">Save &amp; Backup</h2>
-      <span class="save-badge" id="saveBadge" data-state="local">Saved in this browser</span>
-    </div>
+        <div class="field field-inline">
+          <label for="alarmTime">Reminder time</label>
+          <input type="time" id="alarmTime" value="09:00">
+        </div>
 
-    <p class="panel-note">
-      Your setup is saved automatically in this browser. Link a save file on your PC for a
-      second, safer copy — it updates itself every time you edit or complete a task.
-    </p>
+        <div class="field field-inline">
+          <label for="alarmMessage">Reminder message</label>
+          <input type="text" id="alarmMessage" maxlength="160"
+                 placeholder="Time to take action — your goals won't hit themselves.">
+        </div>
 
-    <div class="btn-grid">
-      <button class="btn btn-purple" id="linkFileBtn" type="button">Link PC Save File</button>
-      <button class="btn btn-ghost" id="loadFileBtn" type="button">Load PC Save File</button>
-      <button class="btn btn-ghost" id="downloadBtn" type="button">Download PC Backup (.json)</button>
-      <button class="btn btn-ghost" id="restoreBtn" type="button">Restore Backup (.json)</button>
-      <button class="btn btn-ghost" id="bookmarkBtn" type="button">Copy Personal Bookmark Link</button>
-      <button class="btn btn-ghost" id="exportTemplateBtn" type="button">Export Team Template</button>
-      <button class="btn btn-ghost" id="importTemplateBtn" type="button">Import Team Template</button>
-      <button class="btn btn-ghost btn-quiet" id="unlinkFileBtn" type="button" hidden>Unlink PC Save File</button>
-    </div>
+        <div class="alarm-actions">
+          <button class="btn btn-ghost" id="testChimeBtn" type="button">Test chime</button>
+          <button class="btn btn-ghost" id="enableNotifBtn" type="button">Enable pop-ups</button>
+        </div>
+        <p class="alarm-status" id="alarmStatus">Alarm off.</p>
+      </div>
+    </section>
 
-    <p class="panel-fallback" id="fallbackNote" hidden>
-      Your browser can’t auto-save to a PC file, so use <b>Download PC Backup</b> when you’re done
-      for the day, and <b>Copy Personal Bookmark Link</b> — bookmarking that link keeps your setup
-      even if the browser wipes its storage.
-    </p>
-    <p class="panel-hint" id="saveHint"></p>
-  </section>
+    <!-- Open modular space for future widgets -->
+    <section class="widget widget-slot" aria-label="Reserved space">
+      <p class="slot-label">Widget space</p>
+      <p class="slot-hint">A clean slot for whatever you add next — a link list, a note, a stat card.</p>
+    </section>
+  </aside>
 
-  <!-- ============ Tasks ============ -->
-  <section class="tasks" aria-labelledby="tasksTitle">
-    <div class="tasks-head">
-      <h2 id="tasksTitle">Your 15 Priority Slots</h2>
-      <p class="instruction">
-        Click any task link to launch the site and automatically mark your goal complete.
+  <!-- ============ CENTER COLUMN ============ -->
+  <main class="main-col" id="main">
+
+    <!-- Hero banner -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <p class="hero-eyebrow">Your daily traffic routine</p>
+      <h1 id="heroTitle">Small daily actions. Big affiliate results.</h1>
+      <p class="hero-lede">
+        GoalPage keeps your safelist and traffic-exchange routine in one place and tells you exactly what is
+        due right now. No more guessing, no more duplicate mailings — and no momentum lost to a missed day.
       </p>
-    </div>
+      <p class="hero-warn">
+        <strong>Momentum fades quietly.</strong> Skip a few days and open rates drop, leads go cold and the
+        income you were building stops arriving. Consistency is the whole game — the work you repeat daily is
+        the work that pays.
+      </p>
 
-    <div class="filters" role="group" aria-label="Filter tasks">
-      <button type="button" data-filter="all" aria-pressed="true">All 15</button>
-      <button type="button" data-filter="ready" aria-pressed="false">Ready</button>
-      <button type="button" data-filter="done" aria-pressed="false">Completed</button>
-      <button type="button" data-filter="empty" aria-pressed="false">Empty</button>
-    </div>
+      <ul class="hero-features">
+        <li>
+          <span class="feat-icon" aria-hidden="true">⚡</span>
+          <div><b>1-click traffic routine</b><span>Open the site and log the task in the same click.</span></div>
+        </li>
+        <li>
+          <span class="feat-icon" aria-hidden="true">⏱</span>
+          <div><b>Smart cooldown timers</b><span>Each site resets on its own schedule — 12h, 24h, 3 days or custom.</span></div>
+        </li>
+        <li>
+          <span class="feat-icon" aria-hidden="true">🔥</span>
+          <div><b>Streak tracking</b><span>Hit 100% and your streak grows. Miss a day and it starts again.</span></div>
+        </li>
+        <li>
+          <span class="feat-icon" aria-hidden="true">⏰</span>
+          <div><b>Daily action alarms</b><span>A reminder at the time you choose, so the routine actually happens.</span></div>
+        </li>
+      </ul>
 
-    <ol class="task-list" id="taskList"></ol>
-  </section>
-</main>
+      <div class="hero-cta">
+        <button class="btn btn-cta" id="heroBookmarkBtn" type="button">Copy my bookmark link</button>
+        <span class="hero-cta-note">Bookmark it once — your links, timers and streak come back on any visit.</span>
+      </div>
+    </section>
 
-<!-- ============ Footer ============ -->
+    <!-- Progress -->
+    <section class="progress-card" aria-live="polite">
+      <div class="progress-top">
+        <p class="progress-msg" id="progressMsg">0% completed today.</p>
+        <div class="progress-pct" id="progressPct">0<small>%</small></div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+             aria-valuenow="0" aria-label="Today's completed goals"><i id="progressFill"></i></div>
+      </div>
+      <ul class="progress-stats">
+        <li><b id="statDone">0</b><span>Done</span></li>
+        <li><b id="statReady">0</b><span>Ready now</span></li>
+        <li><b id="statEmpty">6</b><span>Custom slots open</span></li>
+      </ul>
+      <div class="progress-actions">
+        <button class="btn btn-ghost" id="openAllBtn" type="button">Open all ready tasks</button>
+        <button class="btn btn-ghost" id="resetDayBtn" type="button">Reset day</button>
+      </div>
+    </section>
+
+    <!-- Tasks -->
+    <section class="tasks" aria-labelledby="tasksTitle">
+      <div class="tasks-head">
+        <h2 id="tasksTitle">Today’s Priority Slots</h2>
+        <p class="instruction">Click any task link to launch the site and automatically mark your goal complete.</p>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filter tasks">
+        <button type="button" data-filter="all" aria-pressed="true">All 15</button>
+        <button type="button" data-filter="ready" aria-pressed="false">Ready</button>
+        <button type="button" data-filter="done" aria-pressed="false">Completed</button>
+        <button type="button" data-filter="empty" aria-pressed="false">Custom open</button>
+      </div>
+
+      <h3 class="group-head">Featured Traffic Sources</h3>
+      <ol class="task-list" id="featuredList" start="1"></ol>
+
+      <div class="group-divider" role="separator">
+        <span class="group-badge">Your Custom Slots · 6 extra</span>
+        <p>Add your own safelists, traffic exchanges and links here — title, URL and cooldown are all yours.</p>
+      </div>
+
+      <h3 class="group-head">Your Custom Slots</h3>
+      <ol class="task-list" id="customList" start="10"></ol>
+    </section>
+  </main>
+
+  <!-- ============ RIGHT SIDEBAR ============ -->
+  <aside class="sidebar sidebar-right" aria-label="Overview">
+    <section class="widget" aria-labelledby="streakWidgetTitle">
+      <h2 id="streakWidgetTitle">Streak</h2>
+      <p class="big-stat"><b id="sideStreak">0</b><span>days in a row</span></p>
+      <p class="widget-note" id="streakNote">Hit 100% of today’s goals to start a streak.</p>
+    </section>
+
+    <section class="widget" aria-labelledby="todayWidgetTitle">
+      <h2 id="todayWidgetTitle">Today</h2>
+      <ul class="mini-list">
+        <li><span>Completed</span><b id="sideDone">0</b></li>
+        <li><span>Ready now</span><b id="sideReady">0</b></li>
+        <li><span>Custom slots open</span><b id="sideEmpty">6</b></li>
+        <li><span>Last saved</span><b id="sideSaved">—</b></li>
+      </ul>
+    </section>
+
+    <section class="widget widget-slot" aria-label="Reserved space">
+      <p class="slot-label">Widget space</p>
+      <p class="slot-hint">Ready for your next module.</p>
+    </section>
+  </aside>
+</div>
+
 <footer class="site-footer">
   <div class="shell">
     <p>GoalPage — Team Bonus Tool by Troy Pringle</p>
@@ -137,28 +225,25 @@
     <form id="taskForm" novalidate>
       <div class="field">
         <label for="fTitle">Task title / goal name</label>
-        <input type="text" id="fTitle" name="title" maxlength="90" autocomplete="off"
-               placeholder="e.g. Mail Herculist">
-        <p class="hint">Short and specific — this is what you’ll see on the card.</p>
+        <input type="text" id="fTitle" maxlength="90" autocomplete="off" placeholder="e.g. Mail Herculist">
+        <p class="hint" id="titleHint">Short and specific — this is what you’ll see on the card.</p>
       </div>
 
       <div class="field">
         <label for="fUrl">Destination URL</label>
-        <input type="text" id="fUrl" name="url" maxlength="500" autocomplete="off" spellcheck="false"
-               placeholder="herculist.com">
-        <p class="hint">Without <code>https://</code> we add it for you.</p>
+        <input type="text" id="fUrl" maxlength="500" autocomplete="off" spellcheck="false" placeholder="herculist.com">
+        <p class="hint" id="urlHint">Without <code>https://</code> we add it for you.</p>
       </div>
 
       <div class="field">
         <label for="fPreset">Cooldown timer</label>
-        <select id="fPreset" name="preset">
+        <select id="fPreset">
           <option value="12">Every 12 hours</option>
           <option value="24">Every 24 hours / Daily</option>
           <option value="72">Every 3 days</option>
           <option value="168">Every 7 days</option>
           <option value="custom">Custom…</option>
         </select>
-
         <div class="custom-timer" id="customTimer" hidden>
           <div>
             <label for="fEvery">Repeat every</label>
