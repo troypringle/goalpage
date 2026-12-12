@@ -1789,51 +1789,42 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
   }
 }
 
-/* ---------- "Your traffic sites" plain label with a small blue caret ---------- */
-.sites-label{
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: #5AA9FF;
-  margin: var(--s5) 0 2px;
+/* ---------- v14: the second red arrow becomes a small blue tail-less arrow ----------
+   Label stays exactly as it was; only the arrow changes: solid blue, black
+   background behind it so it reads on the dark page, angled to point at the
+   traffic links below. */
+.callout-sites-mid{
+  color: #2E7BFF;
 }
-.sites-label .caret{
-  width: 15px;
-  height: 10px;
-  color: #5AA9FF;
-  filter: drop-shadow(0 0 5px rgba(90,169,255,.8));
-  animation: caretBob 1.5s ease-in-out infinite;
+.callout-sites-mid .callout-arrow{
+  width: 46px;
+  height: 30px;
+  padding: 4px 5px;
+  border-radius: 8px;
+  background: #000000;
+  color: #2E7BFF;
+  filter: drop-shadow(0 0 6px rgba(46,123,255,.55));
+  transform: rotate(18deg);
+  animation: blueArrowNudge 1.5s ease-in-out infinite;
 }
-@keyframes caretBob{
-  0%, 100%{ transform: translateY(0); }
-  50%     { transform: translateY(3px); }
-}
-.sites-label-side{
-  margin: 2px 0 0;
-  padding: 9px 12px;
-  border-radius: 11px;
-  border: 1px dashed rgba(90,169,255,.5);
-  background: rgba(90,169,255,.07);
-  font-size: 12.5px;
+@keyframes blueArrowNudge{
+  0%, 100%{ transform: rotate(18deg) translate(0, 0); }
+  50%     { transform: rotate(18deg) translate(3px, 3px); }
 }
 
-/* ---------- the copy arrow, bigger ---------- */
+/* ---------- the first red arrow, bigger still ---------- */
 .callout-copy .callout-arrow{
-  width: 96px;
-  height: 70px;
-  margin-top: -2px;
+  width: 112px;
+  height: 80px;
+  margin-top: -4px;
 }
 .callout-copy .callout-text{
-  font-size: 17px;
+  font-size: 19px;
 }
-.callout-copy .callout-text small{ font-size: 12px; }
+.callout-copy .callout-text small{ font-size: 13px; }
 
 @media (max-width: 720px){
-  .callout-copy .callout-arrow{ width: 74px; height: 54px; }
-  .callout-copy .callout-text{ font-size: 14px; }
-  .sites-label{ font-size: 12px; }
+  .callout-copy .callout-arrow{ width: 84px; height: 60px; }
+  .callout-copy .callout-text{ font-size: 15px; }
+  .callout-sites-mid .callout-arrow{ width: 38px; height: 25px; }
 }
