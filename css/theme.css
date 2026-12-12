@@ -770,7 +770,7 @@ select{
   /* Exception: the traffic light is the page's point. It keeps cycling,
      gently, and the Light on/off button is there to stop it. */
   .signal-bar[data-mode="auto"] .lamp{
-    animation: lampCycle 6s linear infinite !important;
+    animation: lampCycle 3s linear infinite !important;
   }
   .flash-banner,
   .flash-edge,
@@ -1085,7 +1085,7 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
    1. CSS keyframes (runs the moment the page paints, no timer needed)
    2. the JS clock adds .is-lit as a backup for setups where animations
       are switched off entirely. Whichever is live, one lamp is lit. */
-.signal-bar[data-mode="auto"] .lamp{ animation: lampCycle 4.8s linear infinite; }
+.signal-bar[data-mode="auto"] .lamp{ animation: lampCycle 2.4s linear infinite; }
 .signal-bar[data-mode="auto"] .lamp-red  { animation-delay: 0s; }
 .signal-bar[data-mode="auto"] .lamp-amber{ animation-delay: 1.6s; }
 .signal-bar[data-mode="auto"] .lamp-green{ animation-delay: 3.2s; }
@@ -1434,6 +1434,7 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
   padding: 0 var(--s3);
 }
 .slogan-eyebrow{
+  margin: 0;
   font-size: 10.5px;
   font-weight: 800;
   letter-spacing: .16em;
@@ -1442,6 +1443,7 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
   margin-bottom: 1px;
 }
 .slogan{
+  margin: 0;
   font-size: 19px;
   font-weight: 800;
   letter-spacing: -.3px;

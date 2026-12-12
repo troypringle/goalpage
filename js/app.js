@@ -380,7 +380,7 @@ var FEATURED_SITES = [
   /* Browsers pause CSS animations in a background tab and some setups never
      run them at all, so the red -> amber -> green cycle is driven from the
      same JavaScript clock that updates the timers. CSS only draws it. */
-  var LAMP_STEP_MS = 1600;      // each lamp gets this long, then goes out
+  var LAMP_STEP_MS = 800;       // each lamp gets this long, then goes out
   var LAMP_ORDER = ["is-red", "is-amber", "is-green"];
   var lampTickAt = 0, lampStep = 0;
 
