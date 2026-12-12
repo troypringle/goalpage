@@ -1670,6 +1670,19 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
   color: #FF3B30;
   margin: var(--s2) 0 var(--s2);
 }
+.callout-copy{
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  margin-bottom: 2px;
+}
+.callout-copy .callout-arrow{
+  align-self: flex-end;
+  margin-top: -4px;
+  width: 58px;
+  height: 42px;
+  transform: rotate(32deg);
+}
 .callout-text{
   font-size: 15px;
   font-weight: 900;
@@ -1717,10 +1730,11 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
 
 /* sites callout sits right above the list it points at */
 .callout-sites{
-  margin: var(--s5) 0 calc(-1 * var(--s3));
+  margin: var(--s5) 0 2px;
   justify-content: flex-start;
   color: #FF3B30;
 }
+.callout-sites .callout-arrow{ transform: rotate(18deg); }
 
 @media (max-width: 720px){
   .slogan-eyebrow{ letter-spacing: .06em; }
