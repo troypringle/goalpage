@@ -1635,3 +1635,23 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
   .hint-bubble{ font-size: 12px; }
   .hint-bar{ bottom: 12px; font-size: 11px; padding: 7px 9px; gap: 6px; }
 }
+
+/* ---------- "Quick tour" button in the header ---------- */
+.btn-tour{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 750;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--purple-line);
+  background: var(--purple-soft);
+  color: #E3B3FF;
+  cursor: pointer;
+  transition: background .16s, border-color .16s, color .16s;
+}
+.btn-tour:hover{ background: rgba(176,38,255,.28); border-color: var(--purple); color: #fff; }
+.btn-tour.is-open{ border-color: #3A3A3A; background: #141414; color: var(--gray); }
+.btn-tour-text{ letter-spacing: .01em; }
+@media (max-width: 900px){ .btn-tour-text{ display: none; } .btn-tour{ padding: 7px 10px; } }

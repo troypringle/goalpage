@@ -913,19 +913,20 @@ var FEATURED_SITES = [
   function readHintsPref() {
     try {
       var v = localStorage.getItem("goalpage.hints");
-      if (v === "off") return false;
       if (v === "on") return true;
     } catch (e) {}
-    return true;
+    return false;                 // page is never covered on first visit
   }
 
   function renderHintToggle() {
     if (!el.hintToggle) return;
-    el.hintToggle.setAttribute("aria-pressed", String(hintsOn));
-    el.hintToggle.title = hintsOn ? "Turn the guide hints off" : "Turn the guide hints on";
+    var open = el.hintBar && !el.hintBar.hidden;
+    el.hintToggle.setAttribute("aria-pressed", String(open));
+    el.hintToggle.title = open ? "Close the tour" : "Take the quick tour";
     el.hintToggle.setAttribute("aria-label", el.hintToggle.title);
-    el.hintToggle.classList.toggle("is-off", !hintsOn);
-    el.hintToggle.textContent = hintsOn ? "\uD83D\uDCA1" : "\uD83D\uDD15";
+    el.hintToggle.classList.toggle("is-open", open);
+    el.hintToggle.innerHTML = '<span aria-hidden="true">' + (open ? "\u2715" : "\uD83D\uDCA1") +
+      '</span><span class="btn-tour-text">' + (open ? "Close" : "Quick tour") + '</span>';
   }
 
   function hideHints() {
@@ -933,6 +934,7 @@ var FEATURED_SITES = [
     el.hintLayer.hidden = true;
     el.hintBar.hidden = true;
     el.hintLayer.innerHTML = "";
+    renderHintToggle();
   }
 
   function showHint(i) {
@@ -984,20 +986,19 @@ var FEATURED_SITES = [
         '<span class="hint-tip" aria-hidden="true"></span>' +
       '</div>';
     el.hintLayer.querySelector(".hint-x").addEventListener("click", function () {
-      hintsOn = false;
-      saveHintsPref();
-      renderHintToggle();
       hideHints();
-      toast("Hints off \u2014 the \uD83D\uDCA1 button brings them back.", "");
+      toast("Got it — the \uD83D\uDCA1 button reopens the tour.", "");
     });
   }
 
   function toggleHints() {
-    hintsOn = !hintsOn;
+    /* opening: always restart at step 1. clicking again while it is open
+       closes it. Nothing ever opens on its own. */
+    if (!el.hintBar.hidden) { hideHints(); toast("Tour closed.", ""); return; }
+    hintsOn = true;
     saveHintsPref();
+    showHint(0);          // this unhides the bar; label is refreshed after
     renderHintToggle();
-    if (hintsOn) { showHint(0); toast("Hints on \u2014 here\u2019s the quick tour.", "good"); }
-    else { hideHints(); toast("Hints off.", ""); }
   }
 
   /* ======================================================================
@@ -1020,12 +1021,14 @@ var FEATURED_SITES = [
     el.linkCode.title = "Your board code — the link is " + S.boardUrl(state);
   }
 
-  async function copyBoardLink() {
+  async function copyBoardLink(fromSavePanel) {
     var url = S.boardUrl(state);
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(url);
-        toast("Board link copied — paste it anywhere to get this board back.", "good");
+        toast(fromSavePanel
+          ? "Saved link copied — bookmark it and this board is waiting next time."
+          : "Board link copied — paste it anywhere to get this board back.", "good");
         el.linkHint.textContent = "Copied. Bookmark it or paste it on another device.";
         return;
       }
@@ -1042,7 +1045,9 @@ var FEATURED_SITES = [
       var ok = document.execCommand && document.execCommand("copy");
       document.body.removeChild(input);
       if (ok) {
-        toast("Board link copied — paste it anywhere to get this board back.", "good");
+        toast(fromSavePanel
+          ? "Saved link copied — bookmark it and this board is waiting next time."
+          : "Board link copied — paste it anywhere to get this board back.", "good");
         return;
       }
     } catch (e2) { /* fall through to the prompt */ }
@@ -1134,17 +1139,17 @@ var FEATURED_SITES = [
 
   el.hintToggle.addEventListener("click", toggleHints);
   el.hintNext.addEventListener("click", function () {
-    if (hintIndex >= HINTS.length - 1) { hintsOn = false; saveHintsPref(); renderHintToggle(); hideHints(); toast("Tour done — hints stay off.", ""); }
+    if (hintIndex >= HINTS.length - 1) { hideHints(); toast("Tour done — reopen it any time with the \uD83D\uDCA1 button.", "good"); }
     else showHint(hintIndex + 1);
   });
   el.hintPrev.addEventListener("click", function () { showHint(hintIndex - 1); });
   el.hintClose.addEventListener("click", function () {
-    hintsOn = false; saveHintsPref(); renderHintToggle(); hideHints();
-    toast("Tour skipped — the 💡 button brings hints back.", "");
+    hideHints();
+    toast("Tour closed — the 💡 button reopens it.", "");
   });
   window.addEventListener("resize", function () { if (hintsOn && !el.hintBar.hidden) showHint(hintIndex); });
 
-  el.copyLinkBtn.addEventListener("click", copyBoardLink);
+  el.copyLinkBtn.addEventListener("click", function () { copyBoardLink(true); });
   el.heroBookmarkBtn.addEventListener("click", copyBoardLink);
   el.downloadBtn.addEventListener("click", downloadBackup);
   el.restoreBtn.addEventListener("click", restoreBackup);
@@ -1234,8 +1239,6 @@ var FEATURED_SITES = [
     render();
     touchStreak(S.progress(state.tasks).pct >= 100 && S.progress(state.tasks).done > 0);
     render();
-
-    if (hintsOn) setTimeout(function () { showHint(0); }, 900);
 
     setInterval(tick, TICK_MS);
     setInterval(checkAlarm, 20000);
