@@ -1793,18 +1793,12 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
    Label stays exactly as it was; only the arrow changes: solid blue, black
    background behind it so it reads on the dark page, angled to point at the
    traffic links below. */
-.callout-sites-side .callout-arrow{
-  width: 40px;
-  height: 40px;
-  padding: 4px 5px;
-  border-radius: 8px;
-  background: #000000;
-  color: #2E7BFF;
-  filter: drop-shadow(0 0 6px rgba(46,123,255,.55));
-  transform: rotate(24deg);
-  animation: blueArrowNudge 1.5s ease-in-out infinite;
+/* sidebar box: label only, no arrow, wrapping on two lines */
+.callout-sites-side .callout-text-big{
+  font-size: 17px;
+  letter-spacing: .05em;
+  line-height: 1.25;
 }
-.callout-sites-mid{ color: #FF3B30; }
 @keyframes blueArrowNudge{
   0%, 100%{ transform: rotate(24deg) translate(0, 0); }
   50%     { transform: rotate(24deg) translate(3px, 3px); }
@@ -1824,5 +1818,4 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
 @media (max-width: 720px){
   .callout-copy .callout-arrow{ width: 84px; height: 60px; }
   .callout-copy .callout-text{ font-size: 15px; }
-  .callout-sites-side .callout-arrow{ width: 34px; height: 34px; }
 }
