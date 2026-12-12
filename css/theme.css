@@ -1797,8 +1797,8 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
   color: #2E7BFF;
 }
 .callout-sites-mid .callout-arrow{
-  width: 46px;
-  height: 30px;
+  width: 40px;
+  height: 40px;
   padding: 4px 5px;
   border-radius: 8px;
   background: #000000;
