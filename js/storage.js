@@ -17,6 +17,8 @@
   "use strict";
 
   var KEY = "goalpage.v3";
+  var CODE_LEN = 8;
+  var CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // no 0/O/1/I
   var LEGACY_KEYS = [];   // v1 boards had different slots — start clean
   var BACKUP_KIND = "goalpage-backup";
   var SLOT_COUNT = 15;
@@ -150,6 +152,7 @@
       streak: sanitizeStreak(src.streak),
       muted: !!src.muted,
       alarm: sanitizeAlarm(src.alarm),
+      code: typeof src.code === "string" && src.code.length === CODE_LEN ? src.code : null,
       savedAt: nowMs()
     };
   }
@@ -286,8 +289,29 @@
 
   /* Origin-relative on purpose: the same code works on github.io, your own
      domain, a subfolder, or a local file. */
-  function bookmarkUrl(state) {
-    return location.origin + location.pathname + "#data=" + encodeShareable(state);
+  function newCode() {
+    var out = "";
+    var buf = new Uint8Array(CODE_LEN);
+    if (global.crypto && global.crypto.getRandomValues) global.crypto.getRandomValues(buf);
+    else for (var j = 0; j < CODE_LEN; j++) buf[j] = Math.floor(Math.random() * 256);
+    for (var i = 0; i < CODE_LEN; i++) out += CODE_ALPHABET.charAt(buf[i] % CODE_ALPHABET.length);
+    return out;
+  }
+
+  function boardCode(state) {
+    if (state && typeof state.code === "string" && state.code.length === CODE_LEN) return state.code;
+    return newCode();
+  }
+
+  /* A short, memorable link: the origin already belongs to this site, so the
+     hash only carries an 8-character board code. */
+  function boardUrl(state) {
+    return location.origin + location.pathname + "#b=" + boardCode(state);
+  }
+
+  function readCodeFromHash(hash) {
+    var m = String(hash || "").replace(/^#/, "").match(/(?:^|&)(?:b|code)=([A-Za-z0-9]{4,16})/);
+    return m ? m[1].toUpperCase() : null;
   }
 
   /* ---------- backup file ---------- */
@@ -301,7 +325,8 @@
       tasks: clone(state.tasks),
       streak: clone(state.streak),
       muted: !!state.muted,
-      alarm: clone(state.alarm)
+      alarm: clone(state.alarm),
+      code: boardCode(state)
     };
   }
 
@@ -320,7 +345,8 @@
       tasks: tasks,
       streak: sanitizeStreak(data && data.streak),
       muted: !!(data && data.muted),
-      alarm: sanitizeAlarm(data && data.alarm)
+      alarm: sanitizeAlarm(data && data.alarm),
+      code: typeof (data && data.code) === "string" && data.code.length === CODE_LEN ? data.code : null
     };
   }
 
@@ -370,7 +396,11 @@
 
     encodeShareable: encodeShareable,
     decodeShareable: decodeShareable,
-    bookmarkUrl: bookmarkUrl,
+    boardUrl: boardUrl,
+    boardCode: boardCode,
+    newCode: newCode,
+    readCodeFromHash: readCodeFromHash,
+    CODE_LEN: CODE_LEN,
 
     backupPayload: backupPayload,
     parseImport: parseImport,

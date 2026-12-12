@@ -4,27 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>GoalPage — Daily Task &amp; Safelist Tracker</title>
-<meta name="description" content="GoalPage: 15 priority marketing task slots with smart cooldown timers, a daily streak and a daily action alarm. Created by Troy Pringle.">
+<title>GoalPage — Daily Safelist &amp; Traffic Tracker</title>
+<meta name="description" content="GoalPage: 15 priority safelist slots with smart cooldown timers, a daily streak, a daily action alarm and one-tap board links. Created by Troy Pringle.">
 <link rel="stylesheet" href="css/theme.css">
 </head>
 <body>
 
-<!-- ============ Header (logo left · streak + sound right) ============ -->
+<!-- ============ Header: logo centre · streak + sound right ============ -->
 <header class="site-header">
   <div class="shell header-inner">
     <a class="brand" href="./">
       <span class="brand-mark" aria-hidden="true">G</span>
       <span class="brand-text">
         <span class="brand-title">GoalPage</span>
-        <span class="brand-sub">Created by Troy Pringle</span>
+        <span class="brand-sub">Daily safelist &amp; traffic tracker</span>
       </span>
     </a>
 
     <div class="header-right">
       <div class="streak-badge" id="streakBadge" title="Days in a row you hit 100%">
         <span aria-hidden="true">🔥</span>
-        <span>Daily Streak: <b id="streakCount">0</b> Days</span>
+        <span>Streak: <b id="streakCount">0</b>d</span>
       </div>
       <button class="icon-btn" id="soundToggle" type="button" aria-pressed="true"
               title="Mute the celebration chime" aria-label="Mute celebration chime">
@@ -34,27 +34,15 @@
   </div>
 </header>
 
-<div class="shell page-grid">
+<!-- ============ Dashboard view ============ -->
+<div class="shell page-grid" id="dashboardView">
 
-  <!-- ============ LEFT SIDEBAR ============ -->
+  <!-- ---------- LEFT SIDEBAR ---------- -->
   <aside class="sidebar sidebar-left" aria-label="Tools">
-
-    <!-- Daily alarm -->
     <section class="widget" aria-labelledby="alarmTitle">
       <div class="widget-head">
         <h2 id="alarmTitle">Daily Action Alarm</h2>
-        <button class="icon-btn gear" id="gearBtn" type="button"
-                aria-expanded="false" aria-controls="saveDrawer"
-                title="Save &amp; backup options" aria-label="Save and backup options">⚙️</button>
-      </div>
-
-      <!-- ⚙️ Save & backup drawer (hidden until the gear is pressed) -->
-      <div class="save-drawer" id="saveDrawer" hidden>
-        <p class="drawer-note">Your board saves itself in this browser. Keep a copy for safety.</p>
-        <button class="btn btn-purple btn-block" id="bookmarkBtn" type="button">Copy Personal Bookmark Link</button>
-        <button class="btn btn-ghost btn-block" id="downloadBtn" type="button">Download Backup (.json)</button>
-        <button class="btn btn-ghost btn-block" id="restoreBtn" type="button">Restore Backup (.json)</button>
-        <p class="drawer-hint" id="drawerHint">Bookmark the copied link — it restores your setup even if the browser wipes its storage.</p>
+        <span class="widget-chip" id="alarmChip">Off</span>
       </div>
 
       <div class="alarm-body">
@@ -83,23 +71,54 @@
       </div>
     </section>
 
-    <!-- Open modular space for future widgets -->
+    <section class="widget" aria-labelledby="backupTitle">
+      <div class="widget-head">
+        <h2 id="backupTitle">Your Board Link</h2>
+      </div>
+      <p class="widget-note">
+        This browser saves everything on its own. Your short board link brings it all back on any
+        device — no account needed.
+      </p>
+      <div class="link-row">
+        <code class="link-code" id="linkCode">…</code>
+        <button class="btn btn-purple" id="copyLinkBtn" type="button">Copy</button>
+      </div>
+      <p class="drawer-hint" id="linkHint">Bookmark it once — links, timers and streak come back from it.</p>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="downloadBtn" type="button">Download backup</button>
+        <button class="btn btn-ghost" id="restoreBtn" type="button">Restore backup</button>
+      </div>
+    </section>
+
     <section class="widget widget-slot" aria-label="Reserved space">
       <p class="slot-label">Widget space</p>
       <p class="slot-hint">A clean slot for whatever you add next — a link list, a note, a stat card.</p>
     </section>
   </aside>
 
-  <!-- ============ CENTER COLUMN ============ -->
+  <!-- ---------- CENTER ---------- -->
   <main class="main-col" id="main">
 
-    <!-- Hero banner -->
     <section class="hero" aria-labelledby="heroTitle">
-      <p class="hero-eyebrow">Your daily traffic routine</p>
-      <h1 id="heroTitle">Small daily actions. Big affiliate results.</h1>
+      <button class="hero-signal" id="trafficRail" type="button"
+              aria-expanded="false" aria-controls="tileView"
+              title="Click the traffic light to switch between dashboard and tile board">
+        <span class="lamp lamp-red" aria-hidden="true"></span>
+        <span class="lamp lamp-amber" aria-hidden="true"></span>
+        <span class="lamp lamp-green" aria-hidden="true"></span>
+      </button>
+
+      <div class="hero-status">
+        <span class="hero-status-text" id="trafficLabel">Loading</span>
+      </div>
+
+      <div class="hero-head">
+        <p class="hero-eyebrow">Your daily traffic routine</p>
+        <h1 id="heroTitle">Small daily actions. Big affiliate results.</h1>
+      </div>
       <p class="hero-lede">
-        GoalPage keeps your safelist and traffic-exchange routine in one place and tells you exactly what is
-        due right now. No more guessing, no more duplicate mailings — and no momentum lost to a missed day.
+        GoalPage is your safelist and traffic-exchange control panel: every site you mail, every cooldown,
+        and exactly what is due right now — so you get seen instead of lost in the crowd.
       </p>
       <p class="hero-warn">
         <strong>Momentum fades quietly.</strong> Skip a few days and open rates drop, leads go cold and the
@@ -127,12 +146,11 @@
       </ul>
 
       <div class="hero-cta">
-        <button class="btn btn-cta" id="heroBookmarkBtn" type="button">Copy my bookmark link</button>
-        <span class="hero-cta-note">Bookmark it once — your links, timers and streak come back on any visit.</span>
+        <button class="btn btn-cta" id="heroBookmarkBtn" type="button">Copy my board link</button>
+        <span class="hero-cta-note">One short link. Paste it on any device and your whole board comes back.</span>
       </div>
     </section>
 
-    <!-- Progress -->
     <section class="progress-card" aria-live="polite">
       <div class="progress-top">
         <p class="progress-msg" id="progressMsg">0% completed today.</p>
@@ -153,7 +171,6 @@
       </div>
     </section>
 
-    <!-- Tasks -->
     <section class="tasks" aria-labelledby="tasksTitle">
       <div class="tasks-head">
         <h2 id="tasksTitle">Today’s Priority Slots</h2>
@@ -180,7 +197,7 @@
     </section>
   </main>
 
-  <!-- ============ RIGHT SIDEBAR ============ -->
+  <!-- ---------- RIGHT SIDEBAR ---------- -->
   <aside class="sidebar sidebar-right" aria-label="Overview">
     <section class="widget" aria-labelledby="streakWidgetTitle">
       <h2 id="streakWidgetTitle">Streak</h2>
@@ -204,6 +221,17 @@
     </section>
   </aside>
 </div>
+
+<!-- ============ Tile view: the whole screen, like a bookmark board ============ -->
+<section class="tile-view" id="tileView" hidden aria-labelledby="tileTitle">
+  <div class="tile-bar">
+    <h2 id="tileTitle">All 15 slots</h2>
+    <div class="tile-actions">
+      <button class="btn btn-ghost" id="dashboardBtn" type="button">Dashboard view</button>
+    </div>
+  </div>
+  <div class="tile-grid" id="tileGrid"></div>
+</section>
 
 <footer class="site-footer">
   <div class="shell">

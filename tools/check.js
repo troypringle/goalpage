@@ -92,9 +92,8 @@ check("bad time → 09:00", bad.alarm.time === "09:00", bad.alarm.time);
 check("empty message → default", bad.alarm.message.indexOf("Time to take action") === 0);
 check("enabled coerced to boolean", bad.alarm.enabled === true);
 
-console.log("\nBookmark link");
-const link = S.bookmarkUrl(st);
-check("origin-relative url", link.indexOf("https://example.test/goalpage/#data=") === 0, link.slice(0, 60));
+console.log("\nFull share link (setup only, no personal timers)");
+const link = "https://example.test/goalpage/#data=" + S.encodeShareable(st);
 const decoded = S.decodeShareable(link.slice(link.indexOf("#")), SITES);
 check("15 tasks decoded", decoded && decoded.length === 15);
 check("titles survive", decoded[0].title === "Traffic Site 1");
@@ -102,6 +101,23 @@ check("cooldowns survive", decoded[0].cooldownHours === 24);
 check("no personal timers in link", decoded[0].lastDone === null);
 check("featured stay locked", decoded[0].locked === true && decoded[9].locked === false);
 check("empty payload is null", S.decodeShareable("#nothing", SITES) === null);
+
+console.log("\nShort board code + link");
+const stc = S.emptyState(SITES);
+const boardCode = S.boardCode(stc);
+check("8-character code", boardCode.length === 8, boardCode);
+check("no ambiguous characters", !/[0O1I]/.test(boardCode), boardCode);
+check("stable once stored on the board", S.boardCode(Object.assign({}, stc, { code: boardCode })) === boardCode);
+check("a new board gets its own code", S.newCode().length === 8);
+const shortLink = S.boardUrl(Object.assign({}, stc, { code: boardCode }));
+check("short link is origin + #b=CODE", shortLink === "https://example.test/goalpage/#b=" + boardCode, shortLink);
+check("short link is under 60 chars", shortLink.length < 60, String(shortLink.length));
+check("reads code back from hash", S.readCodeFromHash("#b=" + boardCode.toLowerCase()) === boardCode);
+check("ignores other hashes", S.readCodeFromHash("#data=abc") === null);
+const withCode = S.normalizeState({ tasks: S.defaultTasks(SITES), code: boardCode }, SITES);
+check("code survives a round-trip", withCode.code === boardCode);
+check("backup keeps the code", S.backupPayload(withCode).code === boardCode);
+check("restore brings the code back", S.parseImport(JSON.stringify(S.backupPayload(withCode))).code === boardCode);
 
 console.log("\nBackup file");
 const backup = S.backupPayload(st);

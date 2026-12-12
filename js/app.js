@@ -1,7 +1,7 @@
 /* ==========================================================================
    GoalPage — app.js
    15 priority slots (9 featured + 6 custom) · live cooldown timers · streak ·
-   progress · daily action alarm · confetti + Web Audio chime · save drawer.
+   progress · daily action alarm · confetti + Web Audio chime · board link.
 
    EDIT YOUR FEATURED SITES HERE — slots 1 to 9.
    Only these three fields are used; the slot number follows the array order.
@@ -23,7 +23,6 @@ var FEATURED_SITES = [
   "use strict";
 
   var S = window.GoalPageStorage;
-  var SLOTS = S.SLOT_COUNT;
   var FEATURED = S.FEATURED_COUNT;   // 9
   var HOUR = 3600000;
   var TICK_MS = 1000;
@@ -54,12 +53,18 @@ var FEATURED_SITES = [
     openAll: $("#openAllBtn"),
     resetDay: $("#resetDayBtn"),
 
-    gearBtn: $("#gearBtn"),
-    saveDrawer: $("#saveDrawer"),
-    bookmarkBtn: $("#bookmarkBtn"),
+    trafficRail: $("#trafficRail"),
+    trafficLabel: $("#trafficLabel"),
+    dashboardView: $("#dashboardView"),
+    tileView: $("#tileView"),
+    tileGrid: $("#tileGrid"),
+    dashboardBtn: $("#dashboardBtn"),
+
+    linkCode: $("#linkCode"),
+    linkHint: $("#linkHint"),
+    copyLinkBtn: $("#copyLinkBtn"),
     downloadBtn: $("#downloadBtn"),
     restoreBtn: $("#restoreBtn"),
-    drawerHint: $("#drawerHint"),
     heroBookmarkBtn: $("#heroBookmarkBtn"),
     fileInput: $("#fileInput"),
 
@@ -67,6 +72,7 @@ var FEATURED_SITES = [
     alarmTime: $("#alarmTime"),
     alarmMessage: $("#alarmMessage"),
     alarmStatus: $("#alarmStatus"),
+    alarmChip: $("#alarmChip"),
     testChime: $("#testChimeBtn"),
     enableNotif: $("#enableNotifBtn"),
 
@@ -99,7 +105,8 @@ var FEATURED_SITES = [
   var undoStack = [];
   var celebratedAt = 0;
   var soundCtx = null;
-  var alarmCheckTimer = null;
+  var boardCode = "";
+  var view = "dashboard";
 
   /* ======================================================================
      Persistence — localStorage only, automatic on every change
@@ -108,7 +115,7 @@ var FEATURED_SITES = [
     state.savedAt = Date.now();
     var ok = S.writeLocal(state);
     renderSavedStamp();
-    if (!ok) toast("This browser is blocking local saving — copy your bookmark link instead.", "bad");
+    if (!ok) toast("This browser is blocking local saving — copy your board link instead.", "bad");
   }
 
   function renderSavedStamp() {
@@ -185,14 +192,24 @@ var FEATURED_SITES = [
   }
 
   /* ======================================================================
-     Rendering
+     Task markup (list rows + tiles share one state model)
      ====================================================================== */
+  function taskState(task, at) {
+    return {
+      filled: S.isFilled(task),
+      done: S.isCompleted(task, at),
+      locked: !!task.locked,
+      host: S.hostOf(task.url),
+      hasUrl: !!S.normUrl(task.url),
+      due: S.nextDueAt(task)
+    };
+  }
+
   function taskRow(task, index, at) {
     var num = index + 1;
-    var filled = S.isFilled(task);
-    var locked = !!task.locked && index < FEATURED;
+    var st = taskState(task, at);
 
-    if (!filled) {
+    if (!st.filled) {
       return '<li class="task" data-state="empty" data-index="' + index + '">' +
         '<span class="task-num">' + num + '</span>' +
         '<div class="task-body"><p class="task-title">Click Edit to add task &amp; link</p></div>' +
@@ -201,13 +218,9 @@ var FEATURED_SITES = [
         '</div></li>';
     }
 
-    var done = S.isCompleted(task, at);
-    var host = S.hostOf(task.url);
-    var due = S.nextDueAt(task);
-    var timerText, timerClass, goLabel, goVariant, hasUrl = !!S.normUrl(task.url);
-
-    if (done) {
-      timerText = "Resets in " + fmtDuration(due - at) + " · " + fmtClock(due);
+    var timerText, timerClass, goLabel, goVariant;
+    if (st.done) {
+      timerText = "Resets in " + fmtDuration(st.due - at) + " · " + fmtClock(st.due);
       timerClass = "is-done";
       goLabel = "Open again";
       goVariant = "done";
@@ -218,28 +231,62 @@ var FEATURED_SITES = [
       goVariant = "ready";
     }
 
-    return '<li class="task" data-state="' + (done ? "done" : "ready") + '" data-index="' + index +
-        '" data-locked="' + (locked ? "true" : "false") + '">' +
+    return '<li class="task" data-state="' + (st.done ? "done" : "ready") + '" data-index="' + index +
+        '" data-locked="' + (st.locked ? "true" : "false") + '">' +
       '<span class="task-num">' + num + '</span>' +
       '<div class="task-body">' +
         '<p class="task-title" title="' + esc(task.title) + '">' +
-          (done ? '<span class="check" aria-hidden="true">✓</span> ' : "") + esc(task.title) +
-          (locked ? ' <span class="lock-tag">fixed site</span>' : "") +
+          (st.done ? '<span class="check" aria-hidden="true">✓</span> ' : "") + esc(task.title) +
+          (st.locked ? ' <span class="lock-tag">fixed site</span>' : "") +
         '</p>' +
         '<p class="task-meta">' +
           '<span class="timer ' + timerClass + '">' + timerText + '</span>' +
           '<span class="sep">·</span><span>' + fmtCooldown(task.cooldownHours) + '</span>' +
-          (host ? '<span class="sep">·</span><span class="task-host" title="' + esc(S.normUrl(task.url)) + '">' + esc(host) + '</span>' : "") +
+          (st.host ? '<span class="sep">·</span><span class="task-host" title="' + esc(S.normUrl(task.url)) + '">' + esc(st.host) + '</span>' : "") +
         '</p>' +
       '</div>' +
       '<div class="task-actions">' +
         '<button class="task-go" type="button" data-action="go" data-index="' + index + '" data-variant="' +
-          (hasUrl ? goVariant : "missing") + '">' + (hasUrl ? goLabel : "Add link") + ' ↗</button>' +
-        (done ? '<button class="task-icon undo" type="button" data-action="undo" data-index="' + index +
+          (st.hasUrl ? goVariant : "missing") + '">' + (st.hasUrl ? goLabel : "Add link") + ' ↗</button>' +
+        (st.done ? '<button class="task-icon undo" type="button" data-action="undo" data-index="' + index +
           '" title="Undo — mark as not done" aria-label="Undo task ' + num + '">↺</button>' : "") +
         '<button class="task-icon" type="button" data-action="edit" data-index="' + index +
           '" title="Edit task" aria-label="Edit task ' + num + '">✎</button>' +
       '</div></li>';
+  }
+
+  function taskTile(task, index, at) {
+    var num = index + 1;
+    var st = taskState(task, at);
+
+    if (!st.filled) {
+      return '<article class="tile" data-state="empty" data-index="' + index + '">' +
+        '<header class="tile-head"><span class="tile-num">' + num + '</span>' +
+          '<span class="tile-flag">Custom</span></header>' +
+        '<p class="tile-title">Click Edit to add task &amp; link</p>' +
+        '<div class="tile-foot">' +
+          '<button class="btn btn-ghost" type="button" data-action="edit" data-index="' + index + '">Edit slot</button>' +
+        '</div></article>';
+    }
+
+    var status = st.done ? "Done · " + fmtDuration(st.due - at) : "Ready";
+    return '<article class="tile" data-state="' + (st.done ? "done" : "ready") + '" data-index="' + index + '">' +
+      '<header class="tile-head">' +
+        '<span class="tile-num">' + num + '</span>' +
+        '<span class="tile-status">' + (st.done ? "✓ " : "● ") + status + '</span>' +
+      '</header>' +
+      '<p class="tile-title" title="' + esc(task.title) + '">' + esc(task.title) + '</p>' +
+      '<p class="tile-meta">' + fmtCooldown(task.cooldownHours) +
+        (st.host ? ' · ' + esc(st.host) : "") + '</p>' +
+      '<div class="tile-foot">' +
+        '<button class="task-go" type="button" data-action="go" data-index="' + index + '" data-variant="' +
+          (st.hasUrl ? (st.done ? "done" : "ready") : "missing") + '">' +
+          (st.hasUrl ? "Open ↗" : "Add link") + '</button>' +
+        (st.done ? '<button class="task-icon undo" type="button" data-action="undo" data-index="' + index +
+          '" title="Undo" aria-label="Undo task ' + num + '">↺</button>' : "") +
+        '<button class="task-icon" type="button" data-action="edit" data-index="' + index +
+          '" title="Edit task" aria-label="Edit task ' + num + '">✎</button>' +
+      '</div></article>';
   }
 
   function matchesFilter(task, at) {
@@ -262,6 +309,15 @@ var FEATURED_SITES = [
     el.customList.innerHTML = cust.length ? cust.join("") : empty;
   }
 
+  function renderTiles(at) {
+    var out = [];
+    for (var i = 0; i < state.tasks.length; i++) out.push(taskTile(state.tasks[i], i, at));
+    el.tileGrid.innerHTML = out.join("");
+  }
+
+  /* ======================================================================
+     Progress + traffic light
+     ====================================================================== */
   function renderProgress(at) {
     var p = S.progress(state.tasks, at);
 
@@ -288,13 +344,40 @@ var FEATURED_SITES = [
     el.sideReady.textContent = p.ready;
     el.sideEmpty.textContent = p.empty;
     el.openAll.disabled = p.ready === 0;
+
+    renderTrafficLight(p);
     return p;
+  }
+
+  function renderTrafficLight(p) {
+    var rail = el.trafficRail;
+    var label = el.trafficLabel;
+    var tone, text;
+
+    rail.classList.remove("is-red", "is-amber", "is-green");
+    label.classList.remove("is-red", "is-amber", "is-green");
+
+    if (p.total === 0) {
+      tone = "is-amber"; text = "Add your sites";
+    } else if (p.pct >= 100) {
+      tone = "is-green"; text = "All " + p.done + " done";
+    } else if (p.done > 0) {
+      tone = "is-amber"; text = p.ready + " left";
+    } else {
+      tone = "is-red"; text = p.ready + " to do";
+    }
+
+    rail.classList.add(tone);
+    label.classList.add(tone);
+    label.textContent = text;
+    rail.setAttribute("aria-label", text + " — click to open the tile board");
   }
 
   function render(at) {
     at = at || Date.now();
     var p = renderProgress(at);
     renderTasks(at);
+    if (view === "tiles") renderTiles(at);
     renderStreak(false);
     renderSavedStamp();
     return p;
@@ -307,16 +390,17 @@ var FEATURED_SITES = [
     var becameReady = false;
 
     for (var i = 0; i < state.tasks.length; i++) {
-      var node = el.featuredList.querySelector('[data-index="' + i + '"] .timer') ||
-                 el.customList.querySelector('[data-index="' + i + '"] .timer');
-      if (!node) continue;
+      var nodes = $$('[data-index="' + i + '"] .timer');
+      if (!nodes.length) continue;
       var task = state.tasks[i];
       if (S.isCompleted(task, at)) {
         var due = S.nextDueAt(task);
-        node.textContent = "Resets in " + fmtDuration(due - at) + " · " + fmtClock(due);
-        node.classList.add("is-done");
-        node.classList.remove("is-ready");
-      } else if (node.classList.contains("is-done")) {
+        nodes.forEach(function (node) {
+          node.textContent = "Resets in " + fmtDuration(due - at) + " · " + fmtClock(due);
+          node.classList.add("is-done");
+          node.classList.remove("is-ready");
+        });
+      } else if (nodes.some(function (n) { return n.classList.contains("is-done"); })) {
         becameReady = true;
       }
     }
@@ -327,6 +411,19 @@ var FEATURED_SITES = [
       if (p.done > 0 && p.pct >= 100) touchStreak(true);
     }
     checkAlarm();
+  }
+
+  /* ======================================================================
+     View switching: dashboard <-> full-screen tile board
+     ====================================================================== */
+  function setView(next) {
+    view = next === "tiles" ? "tiles" : "dashboard";
+    var tiles = view === "tiles";
+    el.tileView.hidden = !tiles;
+    el.dashboardView.hidden = tiles;
+    el.trafficRail.setAttribute("aria-expanded", String(tiles));
+    if (tiles) renderTiles(Date.now());
+    try { localStorage.setItem("goalpage.view", view); } catch (e) {}
   }
 
   /* ======================================================================
@@ -437,7 +534,7 @@ var FEATURED_SITES = [
     editingIndex = index;
     lastFocused = document.activeElement;
     var task = state.tasks[index];
-    var locked = !!task.locked && index < FEATURED;
+    var locked = !!task.locked;
 
     el.modalEyebrow.textContent = index < FEATURED
       ? "Priority #" + (index + 1) + " · Featured"
@@ -476,7 +573,7 @@ var FEATURED_SITES = [
     if (event) event.preventDefault();
     if (editingIndex < 0) return;
     var task = state.tasks[editingIndex];
-    var locked = !!task.locked && editingIndex < FEATURED;
+    var locked = !!task.locked;
 
     var title = locked ? task.title : el.fTitle.value.trim();
     var rawUrl = locked ? task.url : el.fUrl.value.trim();
@@ -635,9 +732,13 @@ var FEATURED_SITES = [
     if (a.enabled) {
       el.alarmStatus.textContent = "Reminder set for " + fmtTime12(a.time) + " every day.";
       el.alarmStatus.classList.add("is-on");
+      el.alarmChip.textContent = fmtTime12(a.time);
+      el.alarmChip.classList.add("is-on");
     } else {
       el.alarmStatus.textContent = "Alarm off.";
       el.alarmStatus.classList.remove("is-on");
+      el.alarmChip.textContent = "Off";
+      el.alarmChip.classList.remove("is-on");
     }
     if ("Notification" in window && Notification.permission === "granted") {
       el.enableNotif.textContent = "Pop-ups on ✓";
@@ -723,34 +824,53 @@ var FEATURED_SITES = [
   }
 
   /* ======================================================================
-     Save drawer + bookmark / backup
+     Board link + backup
      ====================================================================== */
+  var toastTimer = null;
   function toast(msg, tone) {
     el.toast.textContent = msg;
     el.toast.dataset.tone = tone || "";
+    el.toast.classList.remove("is-visible");
+    void el.toast.offsetWidth;            // commit the hidden state first
     el.toast.classList.add("is-visible");
-    clearTimeout(toast._t);
-    toast._t = setTimeout(function () { el.toast.classList.remove("is-visible"); }, 2800);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove("is-visible"); }, 3000);
   }
 
-  function toggleDrawer(force) {
-    var open = typeof force === "boolean" ? force : el.saveDrawer.hidden;
-    el.saveDrawer.hidden = !open;
-    el.gearBtn.setAttribute("aria-expanded", String(open));
-    if (open) el.bookmarkBtn.focus();
+  function renderBoardLink() {
+    boardCode = S.boardCode(state);
+    el.linkCode.textContent = boardCode;
+    el.linkCode.title = "Your board code — the link is " + S.boardUrl(state);
   }
 
-  async function copyBookmark() {
-    var url = S.bookmarkUrl(state);
+  async function copyBoardLink() {
+    var url = S.boardUrl(state);
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(url);
-        toast("Bookmark link copied — save it in your bookmarks.", "good");
-        el.drawerHint.textContent = "Copied. Paste it into your bookmarks bar — it restores your setup anywhere.";
+        toast("Board link copied — paste it anywhere to get this board back.", "good");
+        el.linkHint.textContent = "Copied. Bookmark it or paste it on another device.";
         return;
       }
     } catch (e) { /* fall through */ }
-    window.prompt("Copy this link and bookmark it:", url);
+
+    try {
+      var input = document.createElement("input");
+      input.value = url;
+      input.setAttribute("readonly", "");
+      input.style.position = "fixed";
+      input.style.opacity = "0";
+      document.body.appendChild(input);
+      input.select();
+      var ok = document.execCommand && document.execCommand("copy");
+      document.body.removeChild(input);
+      if (ok) {
+        toast("Board link copied — paste it anywhere to get this board back.", "good");
+        return;
+      }
+    } catch (e2) { /* fall through to the prompt */ }
+
+    window.prompt("Copy this board link:", url);
   }
 
   function downloadBackup() {
@@ -779,6 +899,7 @@ var FEATURED_SITES = [
         celebratedAt = 0;
         persist();
         render();
+        renderBoardLink();
         renderSound();
         renderAlarm();
         toast("Restored — " + state.tasks.filter(S.isFilled).length + " tasks loaded.", "good");
@@ -794,7 +915,7 @@ var FEATURED_SITES = [
   /* ======================================================================
      Events
      ====================================================================== */
-  function onListClick(event) {
+  function onTaskClick(event) {
     var btn = event.target.closest("[data-action]");
     if (!btn) return;
     var index = parseInt(btn.dataset.index, 10);
@@ -803,8 +924,9 @@ var FEATURED_SITES = [
     else if (action === "edit") { event.preventDefault(); openEditor(index); }
     else if (action === "undo") { event.preventDefault(); undoTask(index); }
   }
-  el.featuredList.addEventListener("click", onListClick);
-  el.customList.addEventListener("click", onListClick);
+  el.featuredList.addEventListener("click", onTaskClick);
+  el.customList.addEventListener("click", onTaskClick);
+  el.tileGrid.addEventListener("click", onTaskClick);
 
   $$(".filters button").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -824,9 +946,13 @@ var FEATURED_SITES = [
     toast(state.muted ? "Sound off." : "Sound on.", "");
   });
 
-  el.gearBtn.addEventListener("click", function () { toggleDrawer(); });
-  el.bookmarkBtn.addEventListener("click", copyBookmark);
-  el.heroBookmarkBtn.addEventListener("click", copyBookmark);
+  el.trafficRail.addEventListener("click", function () {
+    setView(view === "tiles" ? "dashboard" : "tiles");
+  });
+  el.dashboardBtn.addEventListener("click", function () { setView("dashboard"); });
+
+  el.copyLinkBtn.addEventListener("click", copyBoardLink);
+  el.heroBookmarkBtn.addEventListener("click", copyBoardLink);
   el.downloadBtn.addEventListener("click", downloadBackup);
   el.restoreBtn.addEventListener("click", restoreBackup);
   el.fileInput.addEventListener("change", onFileChosen);
@@ -860,10 +986,7 @@ var FEATURED_SITES = [
 
   document.addEventListener("keydown", function (event) {
     var modalOpen = el.scrim.classList.contains("is-open");
-    if (event.key === "Escape") {
-      if (modalOpen) { closeEditor(); return; }
-      if (!el.saveDrawer.hidden) { toggleDrawer(false); el.gearBtn.focus(); }
-    }
+    if (event.key === "Escape" && modalOpen) { closeEditor(); return; }
     if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !modalOpen && (event.key === "z" || event.key === "Z")) {
       if (undoStack.length) { event.preventDefault(); undoTask(undoStack[undoStack.length - 1].index); }
     }
@@ -875,19 +998,25 @@ var FEATURED_SITES = [
      Boot
      ====================================================================== */
   function boot() {
+    var codeFromHash = S.readCodeFromHash(location.hash);
     var fromHash = S.decodeShareable(location.hash, FEATURED_SITES);
     var stored = S.readLocal(FEATURED_SITES);
 
-    if (fromHash && fromHash.some(S.isFilled)) {
+    if (codeFromHash && stored && stored.code && codeFromHash !== stored.code) {
+      // A short board link from another browser/device: restore from its backup.
+      setTimeout(function () {
+        toast("Board code " + codeFromHash + " is not stored on this device — use Download/Restore backup or the full link.", "");
+      }, 700);
+    } else if (fromHash && fromHash.some(S.isFilled)) {
       if (stored && stored.tasks.some(S.isFilled) &&
-          !confirm("This link contains a saved GoalPage setup. Load it and replace the tasks in this browser?")) {
+          !confirm("This link contains a saved GoalPage board. Load it and replace the tasks in this browser?")) {
         state = stored;
       } else {
         state = S.emptyState(FEATURED_SITES);
         state.tasks = fromHash;
         S.writeLocal(state);
         if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
-        setTimeout(function () { toast("Setup loaded from your bookmark link.", "good"); }, 400);
+        setTimeout(function () { toast("Board loaded from your link.", "good"); }, 400);
       }
     } else {
       state = stored || S.emptyState(FEATURED_SITES);
@@ -895,15 +1024,23 @@ var FEATURED_SITES = [
     }
 
     state = S.normalizeState(state, FEATURED_SITES);
+    if (!state.code) state.code = codeFromHash || S.newCode();
+    S.writeLocal(state);
+
+    try {
+      var savedView = localStorage.getItem("goalpage.view");
+      if (savedView === "tiles") setView("tiles");
+    } catch (e) {}
 
     renderSound();
     renderAlarm();
+    renderBoardLink();
     render();
     touchStreak(S.progress(state.tasks).pct >= 100 && S.progress(state.tasks).done > 0);
     render();
 
     setInterval(tick, TICK_MS);
-    alarmCheckTimer = setInterval(checkAlarm, 20000);
+    setInterval(checkAlarm, 20000);
     checkAlarm();
   }
 

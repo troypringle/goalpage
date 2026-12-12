@@ -1029,3 +1029,231 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
 .alarm-banner p{ font-size: 13.5px; color: var(--white); }
 .alarm-banner small{ display: block; font-size: 11.5px; color: var(--gray); margin-top: 2px; }
 .alarm-banner .icon-btn{ margin-left: auto; flex: 0 0 auto; }
+
+/* ==========================================================================
+   v3 — full-width layout, hero traffic light, tile view, backup panel,
+        mobile-first stacking
+   ========================================================================== */
+
+/* Any element we toggle with [hidden] must actually disappear, whatever its
+   display rule says. Without this, .tile-view / .page-grid stayed visible. */
+[hidden]{ display: none !important; }
+
+/* ---------- Hero traffic light: big, centre, obvious ---------- */
+.hero-signal{
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #0C0C0C;
+  border: 1px solid #2E2E2E;
+  box-shadow: inset 0 0 22px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.03);
+  margin: 0 auto var(--s4);
+  width: max-content;
+}
+.hero-signal .lamp{
+  width: 30px; height: 30px; border-radius: 50%;
+  background: #1A1A1A; border: 1px solid #2A2A2A;
+  transition: background .25s, box-shadow .3s, border-color .25s;
+}
+.hero-signal.is-red   .lamp-red  { background: radial-gradient(circle at 35% 30%, #FF7A72, #FF3B30 60%); border-color: #FF3B30; box-shadow: 0 0 26px 6px rgba(255,59,48,.55); }
+.hero-signal.is-amber .lamp-amber{ background: radial-gradient(circle at 35% 30%, #FFE08A, #FFC53D 60%); border-color: #FFC53D; box-shadow: 0 0 26px 6px rgba(255,197,61,.55); }
+.hero-signal.is-green .lamp-green{ background: radial-gradient(circle at 35% 30%, #A6FF8F, #39FF14 60%); border-color: #39FF14; box-shadow: 0 0 28px 7px rgba(57,255,20,.6); }
+
+.hero-status{
+  display: flex; align-items: center; justify-content: center; gap: var(--s2);
+  flex-wrap: wrap;
+  margin-bottom: var(--s3);
+}
+.hero-status-text{
+  font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--gray);
+  padding: 4px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: #101010;
+}
+.hero-status-text.is-red  { color: #FF6B62; border-color: rgba(255,59,48,.45); background: rgba(255,59,48,.08); }
+.hero-status-text.is-amber{ color: #FFD166; border-color: rgba(255,197,61,.45); background: rgba(255,197,61,.08); }
+.hero-status-text.is-green{ color: var(--green); border-color: var(--green-line); background: var(--green-soft); }
+
+.hero-head{ text-align: center; }
+.hero-head .hero-eyebrow{ text-align: center; }
+.hero-head h1{ margin-left: auto; margin-right: auto; max-width: 26ch; }
+.hero-lede, .hero-warn{ margin-left: auto; margin-right: auto; }
+.hero-warn{ text-align: left; }
+.hero-cta{ justify-content: center; }
+.hero-cta-note{ text-align: center; }
+
+@media (max-width: 720px){
+  .hero-signal{ gap: 6px; padding: 8px 10px; }
+  .hero-signal .lamp{ width: 24px; height: 24px; }
+}
+
+/* Wider shell: the page now fills the screen instead of a narrow column */
+.shell{ max-width: 1560px; padding: 0 var(--s5); }
+@media (max-width: 720px){ .shell{ padding: 0 var(--s3); } }
+
+/* ---------- Header: brand in the centre ---------- */
+/* Brand sits just left of centre (what was asked for), streak + sound pinned
+   to the right edge. Flex + auto margins do it without a phantom column. */
+.header-inner{
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  flex-wrap: nowrap;
+}
+.header-inner .brand{ margin-left: auto; }
+.header-inner .header-right{ margin-left: auto; }
+.brand{ justify-self: center; text-align: center; min-width: 0; }
+.brand-text{ min-width: 0; }
+.brand-title{ white-space: nowrap; }
+.brand-sub{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-mark{
+  width: 38px; height: 38px; font-size: 18px; border-radius: 11px;
+  margin-right: 2px;
+}
+.brand-title{ font-size: 22px; line-height: 1.25; letter-spacing: -.5px; }
+.brand-sub{ font-size: 11.5px; line-height: 1.3; letter-spacing: .02em; }
+.brand-text{ padding-top: 1px; }
+.header-right{ justify-self: end; }
+
+@media (max-width: 720px){
+  .header-inner{ flex-wrap: wrap; }
+  .header-inner .brand{ margin-left: 0; }
+  .brand{ justify-self: start; text-align: left; }
+  .brand-title{ font-size: 19px; }
+  .brand-sub{ font-size: 10.5px; }
+}
+
+/* ---------- Page grid: 3 columns on wide screens ---------- */
+.page-grid{
+  grid-template-columns: 300px minmax(0, 1fr) 270px;
+  gap: var(--s5);
+  padding-top: var(--s5);
+  max-width: 1560px;
+}
+@media (max-width: 1240px){
+  .page-grid{ grid-template-columns: 280px minmax(0, 1fr); }
+  .sidebar-right{ display: none; }
+}
+@media (max-width: 900px){
+  .page-grid{ grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
+  .sidebar{ position: static; }
+  .main-col{ order: 1; }
+  .sidebar-left{ order: 2; }
+  .hero{ padding: var(--s5) var(--s4); }
+  .hero-features{ grid-template-columns: minmax(0, 1fr); }
+  .progress-stats{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .progress-actions .btn{ flex: 1 1 auto; }
+}
+
+/* ---------- Widget chip (replaces the mystery gear) ---------- */
+.widget-chip{
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--gray-dim);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+.widget-chip.is-on{
+  color: var(--green);
+  border-color: var(--green-line);
+  background: var(--green-soft);
+  box-shadow: 0 0 12px rgba(57,255,20,.2);
+}
+
+/* ---------- Board link panel ---------- */
+.link-row{ display: flex; gap: var(--s2); align-items: stretch; margin-top: var(--s3); }
+.link-code{
+  flex: 1 1 auto;
+  display: flex; align-items: center;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  border: 1px dashed var(--purple-line);
+  background: rgba(176,38,255,.08);
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.btn-row{ display: flex; gap: 6px; margin-top: var(--s3); flex-wrap: wrap; }
+.btn-row .btn{ flex: 1 1 auto; font-size: 12.5px; padding: 8px 10px; }
+
+/* ---------- Tile view (whole screen) ---------- */
+.tile-view{ padding: var(--s5) 0 var(--s7); }
+.tile-bar{
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
+  flex-wrap: wrap;
+  margin-bottom: var(--s4);
+}
+.tile-bar h2{ font-size: 15px; font-weight: 750; letter-spacing: -.2px; }
+.tile-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--s4);
+}
+.tile{
+  display: flex; flex-direction: column; gap: var(--s2);
+  min-height: 160px;
+  padding: var(--s4);
+  border-radius: var(--r-md);
+  background: var(--card);
+  border: 1px solid var(--line);
+  transition: border-color .18s, box-shadow .22s, transform .15s ease-out;
+}
+.tile:hover{ transform: translateY(-2px); }
+.tile[data-state="ready"]{ border-color: var(--purple-line); box-shadow: 0 0 22px rgba(176,38,255,.22); }
+.tile[data-state="ready"]:hover{ border-color: var(--purple); box-shadow: 0 0 30px rgba(176,38,255,.4); }
+.tile[data-state="done"]{
+  border-color: var(--green-line);
+  background: linear-gradient(180deg, rgba(57,255,20,.06), var(--card) 70%);
+  box-shadow: 0 0 22px rgba(57,255,20,.18);
+}
+.tile[data-state="empty"]{ border-style: dashed; border-color: #303030; background: transparent; }
+.tile-head{ display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.tile-num{
+  width: 26px; height: 26px; border-radius: 8px;
+  display: grid; place-items: center;
+  font-family: var(--mono); font-size: 12px; font-weight: 700;
+  background: #101010; border: 1px solid var(--line); color: var(--gray);
+}
+.tile[data-state="ready"] .tile-num{ color: var(--purple); border-color: var(--purple-line); background: var(--purple-soft); }
+.tile[data-state="done"] .tile-num{ color: #0A0A0A; background: var(--green); border-color: var(--green); }
+.tile-status{ font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--gray); }
+.tile[data-state="ready"] .tile-status{ color: var(--purple); }
+.tile[data-state="done"] .tile-status{ color: var(--green); }
+.tile-flag{
+  font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  color: var(--gray-dim); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px;
+}
+.tile-title{
+  font-size: 14.5px; font-weight: 700; letter-spacing: -.1px; line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tile[data-state="empty"] .tile-title{ font-style: italic; font-weight: 500; color: var(--gray-dim); }
+.tile-meta{ font-size: 12px; color: var(--gray); }
+.tile-foot{ display: flex; gap: 6px; align-items: center; margin-top: auto; }
+.tile-foot .task-go{ flex: 1; justify-content: center; }
+
+@media (max-width: 720px){
+  .tile-grid{ grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--s3); }
+  .tile{ min-height: 140px; padding: var(--s3); }
+  .tile-title{ font-size: 13.5px; }
+}
+
+/* sticky header offset for the rail */
+.site-header{ top: 0; }
+
+/* ---------- Toast: guarantee a visible frame before it can fade ---------- */
+.toast.is-visible{ opacity: 1 !important; transform: translate(-50%, 0) !important; }
+
+/* Header breathing room so the title never kisses the top edge */
+.site-header .header-inner{ padding-top: 14px; padding-bottom: 12px; }
