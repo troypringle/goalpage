@@ -135,6 +135,7 @@
       tasks: defaultTasks(featuredSites),
       streak: { count: 0, lastFullDay: null },
       muted: false,
+      lightOn: true,
       alarm: sanitizeAlarm(null),
       savedAt: nowMs()
     };
@@ -151,6 +152,7 @@
       tasks: Array.isArray(src.tasks) ? sanitizeTasks(src.tasks) : base.tasks,
       streak: sanitizeStreak(src.streak),
       muted: !!src.muted,
+      lightOn: src.lightOn !== false,
       alarm: sanitizeAlarm(src.alarm),
       code: typeof src.code === "string" && src.code.length === CODE_LEN ? src.code : null,
       savedAt: nowMs()
@@ -325,6 +327,7 @@
       tasks: clone(state.tasks),
       streak: clone(state.streak),
       muted: !!state.muted,
+      lightOn: state.lightOn !== false,
       alarm: clone(state.alarm),
       code: boardCode(state)
     };
@@ -345,6 +348,7 @@
       tasks: tasks,
       streak: sanitizeStreak(data && data.streak),
       muted: !!(data && data.muted),
+      lightOn: !(data && data.lightOn === false),
       alarm: sanitizeAlarm(data && data.alarm),
       code: typeof (data && data.code) === "string" && data.code.length === CODE_LEN ? data.code : null
     };

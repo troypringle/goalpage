@@ -38,42 +38,10 @@
 <div class="shell page-grid" id="dashboardView">
 
   <!-- ---------- LEFT SIDEBAR ---------- -->
-  <aside class="sidebar sidebar-left" aria-label="Tools">
-    <section class="widget" aria-labelledby="alarmTitle">
-      <div class="widget-head">
-        <h2 id="alarmTitle">Daily Action Alarm</h2>
-        <span class="widget-chip" id="alarmChip">Off</span>
-      </div>
-
-      <div class="alarm-body">
-        <label class="alarm-toggle">
-          <input type="checkbox" id="alarmEnabled">
-          <span class="switch" aria-hidden="true"></span>
-          <span>Remind me daily</span>
-        </label>
-
-        <div class="field field-inline">
-          <label for="alarmTime">Reminder time</label>
-          <input type="time" id="alarmTime" value="09:00">
-        </div>
-
-        <div class="field field-inline">
-          <label for="alarmMessage">Reminder message</label>
-          <input type="text" id="alarmMessage" maxlength="160"
-                 placeholder="Time to take action — your goals won't hit themselves.">
-        </div>
-
-        <div class="alarm-actions">
-          <button class="btn btn-ghost" id="testChimeBtn" type="button">Test chime</button>
-          <button class="btn btn-ghost" id="enableNotifBtn" type="button">Enable pop-ups</button>
-        </div>
-        <p class="alarm-status" id="alarmStatus">Alarm off.</p>
-      </div>
-    </section>
-
+  <aside class="sidebar sidebar-left" aria-label="Save this page">
     <section class="widget" aria-labelledby="backupTitle">
       <div class="widget-head">
-        <h2 id="backupTitle">Your Board Link</h2>
+        <h2 id="backupTitle">Save this page</h2>
       </div>
       <p class="widget-note">
         This browser saves everything on its own. Your short board link brings it all back on any
@@ -90,26 +58,32 @@
       </div>
     </section>
 
-    <section class="widget widget-slot" aria-label="Reserved space">
-      <p class="slot-label">Widget space</p>
-      <p class="slot-hint">A clean slot for whatever you add next — a link list, a note, a stat card.</p>
-    </section>
   </aside>
 
   <!-- ---------- CENTER ---------- -->
   <main class="main-col" id="main">
 
     <section class="hero" aria-labelledby="heroTitle">
-      <button class="hero-signal" id="trafficRail" type="button"
-              aria-expanded="false" aria-controls="tileView"
-              title="Click the traffic light to switch between dashboard and tile board">
-        <span class="lamp lamp-red" aria-hidden="true"></span>
-        <span class="lamp lamp-amber" aria-hidden="true"></span>
-        <span class="lamp lamp-green" aria-hidden="true"></span>
-      </button>
+      <div class="signal-bar" id="trafficRail" data-mode="auto">
+        <span class="signal-lamps" aria-hidden="true">
+          <span class="lamp lamp-red"></span>
+          <span class="lamp lamp-amber"></span>
+          <span class="lamp lamp-green"></span>
+        </span>
 
-      <div class="hero-status">
         <span class="hero-status-text" id="trafficLabel">Loading</span>
+
+        <span class="signal-sep" aria-hidden="true"></span>
+
+        <button class="signal-toggle" id="signalToggle" type="button"
+                aria-pressed="true" title="Stop the light flashing">
+          <span class="signal-dot" aria-hidden="true"></span>
+          <span id="signalToggleText">Light on</span>
+        </button>
+
+        <button class="signal-board" id="boardBtn" type="button" title="Open the full-screen tile board">
+          Board view
+        </button>
       </div>
 
       <div class="hero-head">
@@ -215,9 +189,36 @@
       </ul>
     </section>
 
-    <section class="widget widget-slot" aria-label="Reserved space">
-      <p class="slot-label">Widget space</p>
-      <p class="slot-hint">Ready for your next module.</p>
+    <section class="widget" aria-labelledby="alarmTitle">
+      <div class="widget-head">
+        <h2 id="alarmTitle">Daily Action Alarm</h2>
+        <span class="widget-chip" id="alarmChip">Off</span>
+      </div>
+
+      <div class="alarm-body">
+        <label class="alarm-toggle">
+          <input type="checkbox" id="alarmEnabled">
+          <span class="switch" aria-hidden="true"></span>
+          <span>Remind me daily</span>
+        </label>
+
+        <div class="field field-inline">
+          <label for="alarmTime">Reminder time</label>
+          <input type="time" id="alarmTime" value="09:00">
+        </div>
+
+        <div class="field field-inline">
+          <label for="alarmMessage">Reminder message</label>
+          <input type="text" id="alarmMessage" maxlength="160"
+                 placeholder="Time to take action — your goals won't hit themselves.">
+        </div>
+
+        <div class="alarm-actions">
+          <button class="btn btn-ghost" id="testChimeBtn" type="button">Test chime</button>
+          <button class="btn btn-ghost" id="enableNotifBtn" type="button">Enable pop-ups</button>
+        </div>
+        <p class="alarm-status" id="alarmStatus">Alarm off.</p>
+      </div>
     </section>
   </aside>
 </div>

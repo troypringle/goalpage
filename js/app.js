@@ -55,6 +55,9 @@ var FEATURED_SITES = [
 
     trafficRail: $("#trafficRail"),
     trafficLabel: $("#trafficLabel"),
+    signalToggle: $("#signalToggle"),
+    signalToggleText: $("#signalToggleText"),
+    boardBtn: $("#boardBtn"),
     dashboardView: $("#dashboardView"),
     tileView: $("#tileView"),
     tileGrid: $("#tileGrid"),
@@ -370,7 +373,19 @@ var FEATURED_SITES = [
     rail.classList.add(tone);
     label.classList.add(tone);
     label.textContent = text;
-    rail.setAttribute("aria-label", text + " — click to open the tile board");
+    rail.setAttribute("aria-label", "Traffic light " + tone.replace("is-", "") + ": " + text);
+    renderSignalMode();
+  }
+
+  /* The lamps cycle red -> amber -> green in turn while the light is on;
+     switch it off and it freezes on whatever state today is actually in. */
+  function renderSignalMode() {
+    var on = state.lightOn !== false;
+    el.trafficRail.dataset.mode = on ? "auto" : "off";
+    el.signalToggle.setAttribute("aria-pressed", String(on));
+    el.signalToggle.title = on ? "Stop the light flashing" : "Let the light flash again";
+    el.signalToggle.setAttribute("aria-label", el.signalToggle.title);
+    el.signalToggleText.textContent = on ? "Light on" : "Light off";
   }
 
   function render(at) {
@@ -421,7 +436,6 @@ var FEATURED_SITES = [
     var tiles = view === "tiles";
     el.tileView.hidden = !tiles;
     el.dashboardView.hidden = tiles;
-    el.trafficRail.setAttribute("aria-expanded", String(tiles));
     if (tiles) renderTiles(Date.now());
     try { localStorage.setItem("goalpage.view", view); } catch (e) {}
   }
@@ -946,8 +960,12 @@ var FEATURED_SITES = [
     toast(state.muted ? "Sound off." : "Sound on.", "");
   });
 
-  el.trafficRail.addEventListener("click", function () {
-    setView(view === "tiles" ? "dashboard" : "tiles");
+  el.boardBtn.addEventListener("click", function () { setView("tiles"); });
+  el.signalToggle.addEventListener("click", function () {
+    state.lightOn = state.lightOn === false;
+    persist();
+    renderSignalMode();
+    toast(state.lightOn ? "Traffic light on — red to green." : "Traffic light off — holding today’s colour.", "");
   });
   el.dashboardBtn.addEventListener("click", function () { setView("dashboard"); });
 
@@ -1032,6 +1050,7 @@ var FEATURED_SITES = [
       if (savedView === "tiles") setView("tiles");
     } catch (e) {}
 
+    if (typeof state.lightOn !== "boolean") state.lightOn = true;
     renderSound();
     renderAlarm();
     renderBoardLink();

@@ -119,6 +119,12 @@ check("code survives a round-trip", withCode.code === boardCode);
 check("backup keeps the code", S.backupPayload(withCode).code === boardCode);
 check("restore brings the code back", S.parseImport(JSON.stringify(S.backupPayload(withCode))).code === boardCode);
 
+console.log("\nTraffic light preference");
+check("light on by default", S.emptyState(SITES).lightOn === true);
+check("off survives a round-trip", S.normalizeState({ tasks: S.defaultTasks(SITES), lightOn: false }, SITES).lightOn === false);
+check("backup keeps the light setting", S.backupPayload(Object.assign(S.emptyState(SITES), { lightOn: false })).lightOn === false);
+check("restore brings it back", S.parseImport(JSON.stringify({ tasks: [], lightOn: false })).lightOn === false);
+
 console.log("\nBackup file");
 const backup = S.backupPayload(st);
 check("backup keeps lastDone", backup.tasks[0].lastDone === 1234);
