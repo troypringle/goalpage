@@ -1793,10 +1793,7 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
    Label stays exactly as it was; only the arrow changes: solid blue, black
    background behind it so it reads on the dark page, angled to point at the
    traffic links below. */
-.callout-sites-mid{
-  color: #2E7BFF;
-}
-.callout-sites-mid .callout-arrow{
+.callout-sites-side .callout-arrow{
   width: 40px;
   height: 40px;
   padding: 4px 5px;
@@ -1804,12 +1801,13 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
   background: #000000;
   color: #2E7BFF;
   filter: drop-shadow(0 0 6px rgba(46,123,255,.55));
-  transform: rotate(18deg);
+  transform: rotate(24deg);
   animation: blueArrowNudge 1.5s ease-in-out infinite;
 }
+.callout-sites-mid{ color: #FF3B30; }
 @keyframes blueArrowNudge{
-  0%, 100%{ transform: rotate(18deg) translate(0, 0); }
-  50%     { transform: rotate(18deg) translate(3px, 3px); }
+  0%, 100%{ transform: rotate(24deg) translate(0, 0); }
+  50%     { transform: rotate(24deg) translate(3px, 3px); }
 }
 
 /* ---------- the first red arrow, bigger still ---------- */
@@ -1826,5 +1824,5 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
 @media (max-width: 720px){
   .callout-copy .callout-arrow{ width: 84px; height: 60px; }
   .callout-copy .callout-text{ font-size: 15px; }
-  .callout-sites-mid .callout-arrow{ width: 38px; height: 25px; }
+  .callout-sites-side .callout-arrow{ width: 34px; height: 34px; }
 }
