@@ -136,6 +136,7 @@
       streak: { count: 0, lastFullDay: null },
       muted: false,
       lightOn: true,
+      hintsOn: true,
       alarm: sanitizeAlarm(null),
       savedAt: nowMs()
     };

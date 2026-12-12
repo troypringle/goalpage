@@ -97,6 +97,18 @@ var FEATURED_SITES = [
     fUnit: $("#fUnit"),
     timerPreview: $("#timerPreview"),
 
+    hintToggle: $("#hintToggle"),
+    spotlight: $("#spotlight"),
+    spotHole: $("#spotHole"),
+    hintLayer: $("#hintLayer"),
+    hintBar: $("#hintBar"),
+    hintStep: $("#hintStep"),
+    hintPrev: $("#hintPrev"),
+    hintNext: $("#hintNext"),
+    hintClose: $("#hintClose"),
+    savePanel: $("#savePanel"),
+    progressStats: $("#progressStats"),
+
     toast: $("#toast"),
     confetti: $("#confetti")
   };
@@ -460,7 +472,7 @@ var FEATURED_SITES = [
     var tiles = view === "tiles";
     el.tileView.hidden = !tiles;
     el.dashboardView.hidden = tiles;
-    if (tiles) renderTiles(Date.now());
+    if (tiles) { renderTiles(Date.now()); if (typeof hideHints === "function") hideHints(); }
     try { localStorage.setItem("goalpage.view", view); } catch (e) {}
   }
 
@@ -862,6 +874,133 @@ var FEATURED_SITES = [
   }
 
   /* ======================================================================
+     Guided hints — glowing bubbles that point at the things worth doing,
+     with a spotlight hole over the target. Fully switch-off-able.
+     ====================================================================== */
+  var HINTS = [
+    {
+      target: "#savePanel",
+      place: "right",
+      title: "Save this page first",
+      body: "This code is your whole board. Copy it or bookmark the link — come back on any device and your links, timers and streak are waiting."
+    },
+    {
+      target: "#trafficRail",
+      place: "bottom",
+      title: "Your traffic light",
+      body: "Red means things are waiting, green means you cleared them. Hit Light off any time you want it to hold still."
+    },
+    {
+      target: "#progressStats",
+      place: "top",
+      title: "Today at a glance",
+      body: "Done, ready now and how many custom slots you still have open — all live as you work through the list."
+    },
+    {
+      target: "#featuredList",
+      place: "top",
+      title: "Your traffic sites",
+      body: "One click opens the site and logs it. Each slot has its own cooldown, so the timer tells you when it's worth going back."
+    }
+  ];
+
+  var hintIndex = 0;
+  var hintsOn = true;
+
+  function saveHintsPref() {
+    try { localStorage.setItem("goalpage.hints", hintsOn ? "on" : "off"); } catch (e) {}
+  }
+  function readHintsPref() {
+    try {
+      var v = localStorage.getItem("goalpage.hints");
+      if (v === "off") return false;
+      if (v === "on") return true;
+    } catch (e) {}
+    return true;
+  }
+
+  function renderHintToggle() {
+    if (!el.hintToggle) return;
+    el.hintToggle.setAttribute("aria-pressed", String(hintsOn));
+    el.hintToggle.title = hintsOn ? "Turn the guide hints off" : "Turn the guide hints on";
+    el.hintToggle.setAttribute("aria-label", el.hintToggle.title);
+    el.hintToggle.classList.toggle("is-off", !hintsOn);
+    el.hintToggle.textContent = hintsOn ? "\uD83D\uDCA1" : "\uD83D\uDD15";
+  }
+
+  function hideHints() {
+    el.spotlight.hidden = true;
+    el.hintLayer.hidden = true;
+    el.hintBar.hidden = true;
+    el.hintLayer.innerHTML = "";
+  }
+
+  function showHint(i) {
+    if (!hintsOn || !HINTS.length) { hideHints(); return; }
+    hintIndex = Math.max(0, Math.min(HINTS.length - 1, i));
+    var h = HINTS[hintIndex];
+    var target = $(h.target);
+    if (!target || !target.offsetParent) {
+      if (hintIndex < HINTS.length - 1) { showHint(hintIndex + 1); return; }
+      hideHints(); return;
+    }
+
+    /* make sure the target is actually on screen before pointing at it */
+    var rr = target.getBoundingClientRect();
+    if (rr.top < 90 || rr.bottom > window.innerHeight - 120) {
+      target.scrollIntoView({ block: "center", behavior: "auto" });
+    }
+
+    var r = target.getBoundingClientRect();
+    var pad = 8;
+
+    el.spotlight.hidden = false;
+    el.hintLayer.hidden = false;
+    el.hintBar.hidden = false;
+    el.hintStep.textContent = (hintIndex + 1) + " of " + HINTS.length;
+    el.hintPrev.disabled = hintIndex === 0;
+    el.hintNext.textContent = hintIndex === HINTS.length - 1 ? "Done" : "Next";
+
+    el.spotHole.style.left = (r.left + window.pageXOffset - pad) + "px";
+    el.spotHole.style.top = (r.top + window.pageYOffset - pad) + "px";
+    el.spotHole.style.width = (r.width + pad * 2) + "px";
+    el.spotHole.style.height = (r.height + pad * 2) + "px";
+
+    var bubbleW = 268;
+    var left, top;
+    if (h.place === "right")    { left = r.right + 22; top = r.top + 26; }
+    else if (h.place === "top") { left = r.left + r.width / 2 - bubbleW / 2; top = r.top - 150; }
+    else                        { left = r.left + r.width / 2 - bubbleW / 2 + 40; top = r.bottom + 30; }
+
+    left = Math.max(12, Math.min(left, window.innerWidth - bubbleW - 12));
+    top = Math.max(12, top);
+
+    el.hintLayer.innerHTML =
+      '<div class="hint-bubble" data-place="' + h.place + '" style="left:' + left + 'px;top:' + top +
+      'px;width:' + bubbleW + 'px">' +
+        '<button class="hint-x" type="button" aria-label="Turn hints off">\u2715</button>' +
+        '<b>' + esc(h.title) + '</b>' +
+        '<p>' + esc(h.body) + '</p>' +
+        '<span class="hint-tip" aria-hidden="true"></span>' +
+      '</div>';
+    el.hintLayer.querySelector(".hint-x").addEventListener("click", function () {
+      hintsOn = false;
+      saveHintsPref();
+      renderHintToggle();
+      hideHints();
+      toast("Hints off \u2014 the \uD83D\uDCA1 button brings them back.", "");
+    });
+  }
+
+  function toggleHints() {
+    hintsOn = !hintsOn;
+    saveHintsPref();
+    renderHintToggle();
+    if (hintsOn) { showHint(0); toast("Hints on \u2014 here\u2019s the quick tour.", "good"); }
+    else { hideHints(); toast("Hints off.", ""); }
+  }
+
+  /* ======================================================================
      Board link + backup
      ====================================================================== */
   var toastTimer = null;
@@ -993,6 +1132,18 @@ var FEATURED_SITES = [
   });
   el.dashboardBtn.addEventListener("click", function () { setView("dashboard"); });
 
+  el.hintToggle.addEventListener("click", toggleHints);
+  el.hintNext.addEventListener("click", function () {
+    if (hintIndex >= HINTS.length - 1) { hintsOn = false; saveHintsPref(); renderHintToggle(); hideHints(); toast("Tour done — hints stay off.", ""); }
+    else showHint(hintIndex + 1);
+  });
+  el.hintPrev.addEventListener("click", function () { showHint(hintIndex - 1); });
+  el.hintClose.addEventListener("click", function () {
+    hintsOn = false; saveHintsPref(); renderHintToggle(); hideHints();
+    toast("Tour skipped — the 💡 button brings hints back.", "");
+  });
+  window.addEventListener("resize", function () { if (hintsOn && !el.hintBar.hidden) showHint(hintIndex); });
+
   el.copyLinkBtn.addEventListener("click", copyBoardLink);
   el.heroBookmarkBtn.addEventListener("click", copyBoardLink);
   el.downloadBtn.addEventListener("click", downloadBackup);
@@ -1075,12 +1226,16 @@ var FEATURED_SITES = [
     } catch (e) {}
 
     if (typeof state.lightOn !== "boolean") state.lightOn = true;
+    hintsOn = readHintsPref();
     renderSound();
+    renderHintToggle();
     renderAlarm();
     renderBoardLink();
     render();
     touchStreak(S.progress(state.tasks).pct >= 100 && S.progress(state.tasks).done > 0);
     render();
+
+    if (hintsOn) setTimeout(function () { showHint(0); }, 900);
 
     setInterval(tick, TICK_MS);
     setInterval(checkAlarm, 20000);

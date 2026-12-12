@@ -1507,3 +1507,131 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
 /* the hero no longer starts with a headline — close the gap it left */
 .hero{ padding-top: var(--s5); }
 .hero .signal-bar{ margin-bottom: var(--s4); }
+
+/* ==========================================================================
+   Guided hints — spotlight + glowing bubbles, switchable from the header
+   ========================================================================== */
+.spotlight{
+  position: absolute;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background: rgba(4,4,6,.62);
+  -webkit-mask: none;
+  transition: background .25s ease;
+}
+.spot-hole{
+  position: absolute;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 9999px rgba(4,4,6,.62),
+    0 0 0 2px rgba(176,38,255,.85),
+    0 0 26px 6px rgba(176,38,255,.55),
+    inset 0 0 26px rgba(176,38,255,.25);
+  animation: spotPulse 2s ease-in-out infinite;
+}
+@keyframes spotPulse{
+  0%, 100%{ box-shadow: 0 0 0 9999px rgba(4,4,6,.62), 0 0 0 2px rgba(176,38,255,.85), 0 0 26px 6px rgba(176,38,255,.55), inset 0 0 26px rgba(176,38,255,.25); }
+  50%     { box-shadow: 0 0 0 9999px rgba(4,4,6,.62), 0 0 0 3px rgba(199,123,255,1), 0 0 42px 10px rgba(176,38,255,.8), inset 0 0 26px rgba(176,38,255,.35); }
+}
+
+.hint-layer{
+  position: absolute;
+  inset: 0;
+  z-index: 71;
+  pointer-events: none;
+}
+.hint-bubble{
+  position: absolute;
+  pointer-events: auto;
+  padding: 13px 15px 14px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #2A1240 0%, #17111F 100%);
+  border: 1px solid rgba(176,38,255,.7);
+  box-shadow: 0 0 0 1px rgba(176,38,255,.2), 0 18px 40px rgba(0,0,0,.65), 0 0 28px rgba(176,38,255,.35);
+  color: var(--white);
+  animation: bubbleIn .28s cubic-bezier(.2,.9,.3,1.3) both;
+}
+@keyframes bubbleIn{
+  from{ opacity: 0; transform: translateY(6px) scale(.96); }
+  to  { opacity: 1; transform: translateY(0) scale(1); }
+}
+.hint-bubble b{ display: block; font-size: 13.5px; font-weight: 800; letter-spacing: -.1px; margin-bottom: 4px; }
+.hint-bubble p{ font-size: 12.5px; line-height: 1.5; color: var(--gray); }
+.hint-x{
+  position: absolute; top: 6px; right: 6px;
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid var(--line); background: #101010; color: var(--gray);
+  font-size: 11px; line-height: 1; cursor: pointer;
+}
+.hint-x:hover{ color: var(--white); border-color: #3A3A3A; }
+.hint-tip{
+  position: absolute;
+  width: 14px; height: 14px;
+  background: #2A1240;
+  border-left: 1px solid rgba(176,38,255,.7);
+  border-bottom: 1px solid rgba(176,38,255,.7);
+  transform: rotate(45deg);
+}
+.hint-bubble[data-place="right"] .hint-tip  { left: -8px; top: 26px; transform: rotate(45deg); }
+.hint-bubble[data-place="top"] .hint-tip    { left: 50%; bottom: -8px; margin-left: -7px; }
+.hint-bubble[data-place="bottom"] .hint-tip { left: 50%; top: -8px; margin-left: -7px; transform: rotate(225deg); }
+
+.hint-bar{
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 72;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 999px;
+  background: rgba(14,10,20,.96);
+  border: 1px solid rgba(176,38,255,.55);
+  box-shadow: 0 14px 34px rgba(0,0,0,.6), 0 0 24px rgba(176,38,255,.3);
+  font-size: 12px;
+  color: var(--gray);
+  backdrop-filter: blur(10px);
+}
+.hint-bar b{ color: var(--white); font-size: 12px; }
+.hint-bar-dot{ color: #E9FF6B; }
+.hint-bar-gap{ width: 6px; }
+.hint-btn{
+  font: inherit; font-size: 12px; font-weight: 750;
+  padding: 5px 12px; border-radius: 999px;
+  border: 1px solid var(--purple); background: var(--purple); color: #12001C;
+  cursor: pointer;
+}
+.hint-btn:hover{ background: #C77BFF; border-color: #C77BFF; }
+.hint-btn-ghost{ background: transparent; color: var(--gray); border-color: var(--line); }
+.hint-btn-ghost:hover{ color: var(--white); border-color: #3A3A3A; background: transparent; }
+.hint-btn:disabled{ opacity: .4; cursor: default; }
+
+/* header lightbulb */
+.hint-toggle{ position: relative; }
+.hint-toggle.is-off{ opacity: .55; filter: grayscale(1); }
+.hint-toggle:not(.is-off)::after{
+  content: "";
+  position: absolute; inset: -3px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,220,90,.7);
+  animation: hintRing 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes hintRing{
+  0%, 100%{ opacity: 0; transform: scale(.94); }
+  50%     { opacity: 1; transform: scale(1.02); }
+}
+.hint-toggle:not(.is-off)::before{
+  content: "";
+  position: absolute; top: -2px; right: -2px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #FFC53D; box-shadow: 0 0 8px rgba(255,197,61,1);
+}
+
+@media (max-width: 820px){
+  .hint-bubble{ font-size: 12px; }
+  .hint-bar{ bottom: 12px; font-size: 11px; padding: 7px 9px; gap: 6px; }
+}

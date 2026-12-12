@@ -10,6 +10,20 @@
 </head>
 <body>
 
+<!-- ============ Guided hints (turn-off-able) ============ -->
+<div class="spotlight" id="spotlight" aria-hidden="true" hidden><i class="spot-hole" id="spotHole"></i></div>
+<div class="hint-layer" id="hintLayer" hidden></div>
+<div class="hint-bar" id="hintBar" hidden>
+  <span class="hint-bar-dot" aria-hidden="true">✦</span>
+  <b>Quick tour</b>
+  <span id="hintStep">1 of 4</span>
+  <span class="hint-bar-gap"></span>
+  <button class="hint-btn hint-btn-ghost" id="hintPrev" type="button">Back</button>
+  <button class="hint-btn" id="hintNext" type="button">Next</button>
+  <button class="hint-btn hint-btn-ghost" id="hintClose" type="button">Skip tour</button>
+</div>
+
+
 <!-- ============ Header: logo centre · streak + sound right ============ -->
 <!-- ============ Flashy attention banner (top, centred) ============ -->
 <div class="flash-banner" role="region" aria-label="GoalPage">
@@ -37,6 +51,10 @@
     </div>
 
     <div class="header-right">
+      <button class="icon-btn hint-toggle" id="hintToggle" type="button" aria-pressed="true"
+              title="Turn the guide hints off" aria-label="Turn the guide hints off">
+        <span aria-hidden="true">💡</span>
+      </button>
       <div class="streak-badge" id="streakBadge" title="Days in a row you hit 100%">
         <span aria-hidden="true">🔥</span>
         <span>Streak: <b id="streakCount">0</b>d</span>
@@ -54,7 +72,7 @@
 
   <!-- ---------- LEFT SIDEBAR ---------- -->
   <aside class="sidebar sidebar-left" aria-label="Save this page">
-    <section class="widget" aria-labelledby="backupTitle">
+    <section class="widget widget-save" id="savePanel" aria-labelledby="backupTitle">
       <div class="widget-head">
         <h2 id="backupTitle">Save this page</h2>
       </div>
@@ -145,7 +163,7 @@
         <div class="progress-bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
              aria-valuenow="0" aria-label="Today's completed goals"><i id="progressFill"></i></div>
       </div>
-      <ul class="progress-stats">
+      <ul class="progress-stats" id="progressStats">
         <li><b id="statDone">0</b><span>Done</span></li>
         <li><b id="statReady">0</b><span>Ready now</span></li>
         <li><b id="statEmpty">6</b><span>Custom slots open</span></li>
