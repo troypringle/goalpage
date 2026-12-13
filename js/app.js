@@ -7,16 +7,36 @@
    Only these three fields are used; the slot number follows the array order.
    Leave a url as "" and the card will show "Add link" until you fill it in.
    ========================================================================== */
+/* TEAM PAGE — "Traffic Sources I Use Daily".
+   The first three are the ones Troy recommends to everybody: always open.
+   Slots 4-9 are the rest of the team's list: shown but locked until the
+   visitor joins the team list (confirmed email). Nothing is ever required —
+   the whole board works on its own; joining just opens the other six.
+
+   EDIT YOUR SITES HERE: title, url, cooldownHours, and the one-line reason
+   you recommend it (shown on the card). */
+var TEAM_SITE_LIMIT = 3;          /* slots 1-3 are unlocked for everyone */
+var TEAM_JOIN_EMAIL = "you@example.com";   /* ← your team list address */
+
 var FEATURED_SITES = [
-  { title: "Traffic Site 1", url: "", cooldownHours: 24 },
-  { title: "Traffic Site 2", url: "", cooldownHours: 24 },
-  { title: "Traffic Site 3", url: "", cooldownHours: 24 },
-  { title: "Traffic Site 4", url: "", cooldownHours: 24 },
-  { title: "Traffic Site 5", url: "", cooldownHours: 24 },
-  { title: "Traffic Site 6", url: "", cooldownHours: 24 },
-  { title: "Traffic Site 7", url: "", cooldownHours: 24 },
-  { title: "Traffic Site 8", url: "", cooldownHours: 24 },
-  { title: "Traffic Site 9", url: "", cooldownHours: 24 }
+  { title: "Traffic Source 1", url: "", cooldownHours: 24,
+    why: "Start here — open it daily and it becomes a habit." },
+  { title: "Traffic Source 2", url: "", cooldownHours: 24,
+    why: "Second stop in my daily routine." },
+  { title: "Traffic Source 3", url: "", cooldownHours: 24,
+    why: "Third stop — quick, and it compounds." },
+  { title: "Traffic Source 4", url: "", cooldownHours: 24,
+    why: "Team list — unlock with your email." },
+  { title: "Traffic Source 5", url: "", cooldownHours: 24,
+    why: "Team list — unlock with your email." },
+  { title: "Traffic Source 6", url: "", cooldownHours: 24,
+    why: "Team list — unlock with your email." },
+  { title: "Traffic Source 7", url: "", cooldownHours: 24,
+    why: "Team list — unlock with your email." },
+  { title: "Traffic Source 8", url: "", cooldownHours: 24,
+    why: "Team list — unlock with your email." },
+  { title: "Traffic Source 9", url: "", cooldownHours: 24,
+    why: "Team list — unlock with your email." }
 ];
 
 (function () {
@@ -115,6 +135,23 @@ var FEATURED_SITES = [
     introSlotTop: $("#introSlotTop"),
     introSlotBottom: $("#introSlotBottom"),
     introDownBar: $("#introDownBar"),
+
+    teamPanel: $("#teamPanel"),
+    teamChip: $("#teamChip"),
+    joinTeamBtn: $("#joinTeamBtn"),
+    haveCodeBtn: $("#haveCodeBtn"),
+    teamScrim: $("#teamScrim"),
+    teamForm: $("#teamForm"),
+    codeForm: $("#codeForm"),
+    teamEmail: $("#teamEmail"),
+    teamName: $("#teamName"),
+    teamConsent: $("#teamConsent"),
+    teamResult: $("#teamResult"),
+    codeResult: $("#codeResult"),
+    teamCode: $("#teamCode"),
+    teamClose: $("#teamClose"),
+    teamCancel: $("#teamCancel"),
+    teamSubmit: $("#teamSubmit"),
     introDownBtn: $("#introDownBtn"),
 
     toast: $("#toast"),
@@ -232,6 +269,20 @@ var FEATURED_SITES = [
     var num = index + 1;
     var st = taskState(task, at);
 
+    /* a team slot past the third, while the team list is not joined yet */
+    if (isTeamSlot(index) && !teamUnlocked) {
+      return '<li class="task task-locked" data-state="locked" data-index="' + index + '">' +
+        '<span class="task-num">' + num + '</span>' +
+        '<div class="task-body">' +
+          '<p class="task-title"><span class="lock-ico" aria-hidden="true">\uD83D\uDD12</span> ' +
+            esc(task.title) + '</p>' +
+          '<p class="task-meta"><span class="lock-why">' + esc(task.why || "Join the team list to open this one.") + '</span></p>' +
+        '</div>' +
+        '<div class="task-actions">' +
+          '<button class="task-go task-go-unlock" type="button" data-action="join-team">Unlock \uD83D\uDD13</button>' +
+        '</div></li>';
+    }
+
     if (!st.filled) {
       return '<li class="task" data-state="empty" data-index="' + index + '">' +
         '<span class="task-num">' + num + '</span>' +
@@ -280,6 +331,17 @@ var FEATURED_SITES = [
   function taskTile(task, index, at) {
     var num = index + 1;
     var st = taskState(task, at);
+
+    if (isTeamSlot(index) && !teamUnlocked) {
+      return '<article class="tile tile-locked" data-state="locked" data-index="' + index + '">' +
+        '<header class="tile-head"><span class="tile-num">' + num + '</span>' +
+          '<span class="tile-flag">\uD83D\uDD12 Team</span></header>' +
+        '<p class="tile-title">' + esc(task.title) + '</p>' +
+        '<p class="tile-meta">' + esc(task.why || "Join the team list to open this one.") + '</p>' +
+        '<div class="tile-foot">' +
+          '<button class="task-go task-go-unlock" type="button" data-action="join-team">Unlock</button>' +
+        '</div></article>';
+    }
 
     if (!st.filled) {
       return '<article class="tile" data-state="empty" data-index="' + index + '">' +
@@ -1075,6 +1137,112 @@ var FEATURED_SITES = [
     }
   }
 
+  /* ======================================================================
+     TEAM ACCESS — slots past the third are shown but locked.
+     The lock is honest, not a paywall: it asks the reader to join the team
+     list so they get the updates. A team code (shared after a confirmed
+     email) unlocks all six at once. Nothing else on the page is gated.
+     ====================================================================== */
+  var TEAM_KEY = "goalpage.team";
+  var TEAM_CODE = "TEAM2026";          /* ← change this to whatever you like */
+  var teamUnlocked = false;
+
+  function readTeamUnlocked() {
+    try { return localStorage.getItem(TEAM_KEY) === "1"; } catch (e) { return false; }
+  }
+  function setTeamUnlocked(on) {
+    teamUnlocked = !!on;
+    try { localStorage.setItem(TEAM_KEY, on ? "1" : "0"); } catch (e) {}
+    render();
+    renderTeamPanel();
+  }
+  function isTeamSlot(index) { return index < FEATURED && index >= TEAM_SITE_LIMIT; }
+
+  function renderTeamPanel() {
+    if (!el.teamChip) return;
+    var open = teamUnlocked ? FEATURED : TEAM_SITE_LIMIT;
+    el.teamChip.textContent = teamUnlocked ? "All 9 open \u2713" : TEAM_SITE_LIMIT + " of " + FEATURED + " open";
+    el.teamPanel.classList.toggle("is-unlocked", teamUnlocked);
+    if (el.joinTeamBtn) el.joinTeamBtn.hidden = teamUnlocked;
+    if (el.haveCodeBtn) el.haveCodeBtn.hidden = teamUnlocked;
+  }
+
+  function openTeamDialog(showCode) {
+    if (!el.teamScrim) return;
+    el.teamForm.hidden = !!showCode;
+    el.codeForm.hidden = !showCode;
+    el.teamResult.hidden = true;
+    el.codeResult.hidden = true;
+    el.teamScrim.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+    setTimeout(function () {
+      (showCode ? el.teamCode : el.teamEmail).focus();
+    }, 40);
+  }
+
+  function closeTeamDialog() {
+    if (!el.teamScrim) return;
+    el.teamScrim.classList.remove("is-open");
+    document.body.style.overflow = "";
+  }
+
+  function submitTeamForm(event) {
+    if (event) event.preventDefault();
+    var email = (el.teamEmail.value || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      el.teamResult.hidden = false;
+      el.teamResult.textContent = "That email does not look right — check it and try again.";
+      el.teamEmail.focus();
+      return;
+    }
+    if (!el.teamConsent.checked) {
+      el.teamResult.hidden = false;
+      el.teamResult.textContent = "Tick the box so I know it is fine to email you the list.";
+      return;
+    }
+    var name = (el.teamName.value || "").trim();
+
+    /* The request is kept here on the device (the page has no server), and an
+       email to the team address opens pre-filled. You confirm the address,
+       send the team code back, and they unlock all nine with it. */
+    try {
+      localStorage.setItem("goalpage.teamRequest", JSON.stringify({ email: email, name: name, at: Date.now() }));
+    } catch (e) {}
+
+    el.teamResult.hidden = false;
+    el.teamResult.innerHTML =
+      "Request saved on this device. Now send it: " +
+      '<a class="team-mailto" id="teamMailto" href="' + teamMailto(email, name) + '">email the team list request</a>' +
+      ". Once your address is confirmed you get the team code, and it opens all nine.";
+
+    var link = el.teamMailto || document.getElementById("teamMailto");
+    if (link) { try { link.click(); } catch (e) {} }
+  }
+
+  function teamMailto(email, name) {
+    var to = TEAM_JOIN_EMAIL;
+    var subject = "GoalPage team list — please add me";
+    var body = "Please add me to the GoalPage team list.\n\nEmail: " + email +
+      (name ? "\nName: " + name : "") + "\n\nI want the six team traffic sources and the updates.";
+    return "mailto:" + to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  }
+
+  function submitCode(event) {
+    if (event) event.preventDefault();
+    var given = (el.teamCode.value || "").trim().toUpperCase();
+    if (!given) { el.codeResult.hidden = false; el.codeResult.textContent = "Type the code from the email."; return; }
+    if (given === TEAM_CODE) {
+      setTeamUnlocked(true);
+      el.codeResult.hidden = false;
+      el.codeResult.textContent = "Unlocked — all nine are open. Welcome to the team.";
+      toast("All nine traffic sources unlocked.", "good");
+      setTimeout(closeTeamDialog, 900);
+    } else {
+      el.codeResult.hidden = false;
+      el.codeResult.textContent = "That code does not match. Check the email, or send a request and I will reply.";
+    }
+  }
+
   function renderBoardLink() {
     boardCode = S.boardCode(state);
     el.linkCode.textContent = boardCode;
@@ -1178,6 +1346,7 @@ var FEATURED_SITES = [
     if (action === "go") { event.preventDefault(); launch(index); }
     else if (action === "edit") { event.preventDefault(); openEditor(index); }
     else if (action === "undo") { event.preventDefault(); undoTask(index); }
+    else if (action === "join-team") { event.preventDefault(); openTeamDialog(); }
   }
   el.featuredList.addEventListener("click", onTaskClick);
   el.customList.addEventListener("click", onTaskClick);
@@ -1224,6 +1393,13 @@ var FEATURED_SITES = [
 
   el.copyLinkBtn.addEventListener("click", function () { copyBoardLink(true); });
   el.heroBookmarkBtn.addEventListener("click", copyBoardLink);
+  if (el.joinTeamBtn) el.joinTeamBtn.addEventListener("click", function () { openTeamDialog(false); });
+  if (el.haveCodeBtn) el.haveCodeBtn.addEventListener("click", function () { openTeamDialog(true); });
+  if (el.teamClose) el.teamClose.addEventListener("click", closeTeamDialog);
+  if (el.teamCancel) el.teamCancel.addEventListener("click", closeTeamDialog);
+  if (el.teamScrim) el.teamScrim.addEventListener("click", function (e) { if (e.target === el.teamScrim) closeTeamDialog(); });
+  if (el.teamForm) el.teamForm.addEventListener("submit", submitTeamForm);
+  if (el.codeForm) el.codeForm.addEventListener("submit", submitCode);
   if (el.introUpBtn) el.introUpBtn.addEventListener("click", function () { moveIntro(false); });
   if (el.introDownBtn) el.introDownBtn.addEventListener("click", function () { moveIntro(true); });
   el.downloadBtn.addEventListener("click", downloadBackup);
@@ -1308,10 +1484,12 @@ var FEATURED_SITES = [
     if (typeof state.lightOn !== "boolean") state.lightOn = true;
     hintsOn = readHintsPref();
     introMoved = readIntroPref();
+    teamUnlocked = readTeamUnlocked();
     renderSound();
     renderHintToggle();
     renderAlarm();
     renderBoardLink();
+    renderTeamPanel();
     render();
     touchStreak(S.progress(state.tasks).pct >= 100 && S.progress(state.tasks).done > 0);
     render();

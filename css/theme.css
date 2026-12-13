@@ -1878,3 +1878,105 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
 
 /* the footer's move-intro bar sits quietly above the copyright line */
 .site-footer .intro-tuck{ margin-bottom: 12px; }
+
+/* ==========================================================================
+   TEAM PAGE — "Traffic sources I use daily"
+   Panel above the lists, and the lock treatment on slots 4-9.
+   ========================================================================== */
+.team-panel{
+  position: relative;
+  padding: var(--s5);
+  border-radius: var(--r-lg);
+  border: 1px solid rgba(176,38,255,.40);
+  background:
+    radial-gradient(420px 160px at 0% 0%, rgba(176,38,255,.22), transparent 70%),
+    linear-gradient(180deg, rgba(176,38,255,.08), transparent 70%),
+    var(--card);
+  box-shadow: 0 0 0 1px rgba(176,38,255,.08), 0 18px 40px rgba(0,0,0,.45);
+}
+.team-panel.is-unlocked{
+  border-color: rgba(57,255,20,.45);
+  background:
+    radial-gradient(420px 160px at 0% 0%, rgba(57,255,20,.16), transparent 70%),
+    var(--card);
+}
+.team-panel-head{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: var(--s3);
+}
+.team-panel-head h2{
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  color: var(--white);
+}
+.team-lock{ font-size: 17px; line-height: 1; }
+.team-chip{
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #E3B6FF;
+  border: 1px solid rgba(176,38,255,.5);
+  background: rgba(176,38,255,.14);
+}
+.team-panel.is-unlocked .team-chip{
+  color: var(--green);
+  border-color: var(--green-line);
+  background: var(--green-soft);
+}
+.team-lede{ margin: 0 0 10px; font-size: 13.5px; color: var(--gray); max-width: 78ch; }
+.team-why{
+  margin: 0 0 var(--s4);
+  padding: 10px 14px;
+  border-left: 3px solid var(--purple);
+  border-radius: 0 10px 10px 0;
+  background: rgba(176,38,255,.08);
+  font-size: 13px;
+  color: var(--gray);
+  max-width: 78ch;
+}
+.team-why strong{ color: var(--white); }
+.team-actions{ display: flex; gap: var(--s3); flex-wrap: wrap; }
+.team-note{ margin: 10px 0 0; font-size: 12px; color: var(--gray-dim); }
+
+/* ---------- locked slot cards ---------- */
+.task.task-locked,
+.tile.tile-locked{
+  opacity: .82;
+  border-color: rgba(176,38,255,.30);
+  background: linear-gradient(180deg, rgba(176,38,255,.07), rgba(255,255,255,.01));
+}
+.task.task-locked .task-title,
+.tile.tile-locked .tile-title{ color: #D9C6EC; }
+.lock-ico{ filter: grayscale(.2); }
+.lock-why{ color: #C9A6E6; }
+.task-go-unlock{
+  border-color: rgba(176,38,255,.6) !important;
+  background: rgba(176,38,255,.16) !important;
+  color: #E3B6FF !important;
+  font-weight: 800;
+}
+.task-go-unlock:hover{ background: rgba(176,38,255,.3) !important; }
+
+/* ---------- team dialog ---------- */
+.modal-team{ max-width: 460px; }
+.team-consent{
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12.5px;
+  color: var(--gray);
+  margin: 4px 0 var(--s4);
+}
+.team-consent input{ margin-top: 2px; accent-color: #B026FF; }
+.opt{ font-weight: 500; color: var(--gray-dim); }
+.code-form[hidden]{ display: none; }
+.team-mailto{ color: var(--green); font-weight: 800; text-decoration: underline; }

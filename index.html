@@ -191,6 +191,29 @@
       </div>
     </section>
 
+      <section class="team-panel" id="teamPanel" aria-labelledby="teamPanelTitle">
+        <div class="team-panel-head">
+          <span class="team-lock" aria-hidden="true">&#128274;</span>
+          <h2 id="teamPanelTitle">Traffic sources I use daily</h2>
+          <span class="team-chip" id="teamChip">3 of 9 open</span>
+        </div>
+        <p class="team-lede">
+          These are the sites I actually work every day — nothing here is required, and every tool on this
+          page works on its own. The first three are open to anyone. The other six are the rest of our
+          team&rsquo;s list: join the team list and the whole page opens.
+        </p>
+        <p class="team-why">
+          <strong>Why a team?</strong> Traffic is a numbers game you cannot win alone. A team keeps each
+          other consistent, shares what still works, and every member&rsquo;s open lifts everyone else&rsquo;s
+          results. Set the goal, hit it daily, and the compounding is the whole point.
+        </p>
+        <div class="team-actions">
+          <button class="btn btn-purple" id="joinTeamBtn" type="button">Join the team list — unlock all 9</button>
+          <button class="btn btn-ghost" id="haveCodeBtn" type="button">I have a team code</button>
+        </div>
+        <p class="team-note" id="teamNote">Free. Email only, no payment, ever. You can leave any time.</p>
+      </section>
+
     <section class="tasks" aria-labelledby="tasksTitle">
       <div class="tasks-head">
         <h2 id="tasksTitle">Today’s Priority Slots</h2>
@@ -298,6 +321,52 @@
     <p>GoalPage — Team Bonus Tool by Troy Pringle</p>
   </div>
 </footer>
+
+<!-- ============ Team list dialog ============ -->
+<div class="scrim" id="teamScrim" role="dialog" aria-modal="true" aria-labelledby="teamDlgTitle">
+  <div class="modal modal-team" id="teamDlg">
+    <div class="modal-head">
+      <div>
+        <p class="modal-eyebrow" id="teamEyebrow">Team list</p>
+        <h2 id="teamDlgTitle">Join the team list</h2>
+      </div>
+      <button class="icon-btn" id="teamClose" type="button" aria-label="Close">&#10005;</button>
+    </div>
+
+    <form id="teamForm" novalidate>
+      <div class="field">
+        <label for="teamEmail">Your email</label>
+        <input type="email" id="teamEmail" autocomplete="email" placeholder="you@example.com" required>
+        <p class="hint" id="teamEmailHint">I send the team list and the updates. No payment, no spam, unsubscribe any time.</p>
+      </div>
+      <div class="field">
+        <label for="teamName">First name <span class="opt">(optional)</span></label>
+        <input type="text" id="teamName" maxlength="60" autocomplete="given-name" placeholder="Troy">
+      </div>
+      <label class="team-consent">
+        <input type="checkbox" id="teamConsent" required>
+        <span>Email me the team list and updates.</span>
+      </label>
+      <div class="modal-actions">
+        <button class="btn btn-purple" id="teamSubmit" type="submit">Send my request</button>
+        <button class="btn btn-ghost" id="teamCancel" type="button">Not now</button>
+      </div>
+      <p class="hint" id="teamResult" hidden></p>
+    </form>
+
+    <form id="codeForm" class="code-form" novalidate hidden>
+      <div class="field">
+        <label for="teamCode">Team code</label>
+        <input type="text" id="teamCode" autocomplete="off" placeholder="TEAM2026">
+        <p class="hint">You get this by email once your address is confirmed.</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-purple" type="submit">Unlock the page</button>
+      </div>
+      <p class="hint" id="codeResult" hidden></p>
+    </form>
+  </div>
+</div>
 
 <!-- ============ Edit modal ============ -->
 <div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
