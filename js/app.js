@@ -109,6 +109,12 @@ var FEATURED_SITES = [
     savePanel: $("#savePanel"),
     progressStats: $("#progressStats"),
 
+    hero: $(".hero"),
+    introTuck: $("#introTuck"),
+    introUpBtn: $("#introUpBtn"),
+    introDownBar: $("#introDownBar"),
+    introDownBtn: $("#introDownBtn"),
+
     toast: $("#toast"),
     confetti: $("#confetti")
   };
@@ -430,6 +436,7 @@ var FEATURED_SITES = [
     if (view === "tiles") renderTiles(at);
     renderStreak(false);
     renderSavedStamp();
+    applyIntro();
     return p;
   }
 
@@ -1015,6 +1022,44 @@ var FEATURED_SITES = [
     toastTimer = setTimeout(function () { el.toast.classList.remove("is-visible"); }, 3000);
   }
 
+  /* ======================================================================
+     Intro section — stays at the top for new visitors; once a link is saved
+     the reader can send it to the bottom so their sites come first.
+     ====================================================================== */
+  var INTRO_KEY = "goalpage.intro";
+  var introMoved = false;
+
+  function readIntroPref() {
+    try { return localStorage.getItem(INTRO_KEY) === "bottom"; } catch (e) { return false; }
+  }
+  function saveIntroPref() {
+    try { localStorage.setItem(INTRO_KEY, introMoved ? "bottom" : "top"); } catch (e) {}
+  }
+  /* "has a link been saved?" = any real site or custom slot filled in */
+  function hasSavedLink() {
+    return !!(state && Array.isArray(state.tasks) && state.tasks.some(S.isFilled));
+  }
+
+  function applyIntro() {
+    if (!el.hero) return;
+    el.hero.classList.toggle("is-tucked", introMoved);
+    if (el.introTuck) el.introTuck.hidden = !introMoved;
+    if (el.introDownBar) el.introDownBar.hidden = introMoved || !hasSavedLink();
+  }
+
+  function moveIntro(down) {
+    introMoved = !!down;
+    saveIntroPref();
+    applyIntro();
+    if (introMoved) {
+      toast("Intro moved to the bottom — your sites are up top now.", "good");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      toast("Intro is back at the top.", "");
+      if (el.hero) el.hero.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   function renderBoardLink() {
     boardCode = S.boardCode(state);
     el.linkCode.textContent = boardCode;
@@ -1030,6 +1075,7 @@ var FEATURED_SITES = [
           ? "Saved link copied — bookmark it and this board is waiting next time."
           : "Board link copied — paste it anywhere to get this board back.", "good");
         el.linkHint.textContent = "Copied. Bookmark it or paste it on another device.";
+        offerIntroMove();
         return;
       }
     } catch (e) { /* fall through */ }
@@ -1048,11 +1094,23 @@ var FEATURED_SITES = [
         toast(fromSavePanel
           ? "Saved link copied — bookmark it and this board is waiting next time."
           : "Board link copied — paste it anywhere to get this board back.", "good");
+        offerIntroMove();
         return;
       }
     } catch (e2) { /* fall through to the prompt */ }
 
     window.prompt("Copy this board link:", url);
+  }
+
+  /* after a copy, reveal the "move intro down" bar and point at it once */
+  var introNudged = false;
+  function offerIntroMove() {
+    applyIntro();
+    if (introMoved || introNudged || !el.introDownBar) return;
+    introNudged = true;
+    el.introDownBar.classList.add("is-fresh");
+    setTimeout(function () { el.introDownBar.classList.remove("is-fresh"); }, 2400);
+    toast("Link saved? Move the intro to the bottom so your sites show first.", "");
   }
 
   function downloadBackup() {
@@ -1151,6 +1209,8 @@ var FEATURED_SITES = [
 
   el.copyLinkBtn.addEventListener("click", function () { copyBoardLink(true); });
   el.heroBookmarkBtn.addEventListener("click", copyBoardLink);
+  if (el.introUpBtn) el.introUpBtn.addEventListener("click", function () { moveIntro(false); });
+  if (el.introDownBtn) el.introDownBtn.addEventListener("click", function () { moveIntro(true); });
   el.downloadBtn.addEventListener("click", downloadBackup);
   el.restoreBtn.addEventListener("click", restoreBackup);
   el.fileInput.addEventListener("change", onFileChosen);
@@ -1232,6 +1292,7 @@ var FEATURED_SITES = [
 
     if (typeof state.lightOn !== "boolean") state.lightOn = true;
     hintsOn = readHintsPref();
+    introMoved = readIntroPref();
     renderSound();
     renderHintToggle();
     renderAlarm();
