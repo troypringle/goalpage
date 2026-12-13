@@ -198,9 +198,10 @@
           <span class="team-chip" id="teamChip">3 of 9 open</span>
         </div>
         <p class="team-lede">
-          These are the sites I actually work every day — nothing here is required, and every tool on this
-          page works on its own. The first three are open to anyone. The other six are the rest of our
-          team&rsquo;s list: join the team list and the whole page opens.
+          These are the sites I actually work every day. The first three are open to everyone — the
+          other six team sources and all six custom slots stay locked until you confirm your email.
+          Nothing here is required, nothing costs money, and the timers, streak and board link work
+          whether you join or not.
         </p>
         <p class="team-why">
           <strong>Why a team?</strong> Traffic is a numbers game you cannot win alone. A team keeps each
@@ -208,7 +209,7 @@
           results. Set the goal, hit it daily, and the compounding is the whole point.
         </p>
         <div class="team-actions">
-          <button class="btn btn-purple" id="joinTeamBtn" type="button">Join the team list — unlock all 9</button>
+          <button class="btn btn-purple" id="joinTeamBtn" type="button">Unlock the page &mdash; confirm your email</button>
           <button class="btn btn-ghost" id="haveCodeBtn" type="button">I have a team code</button>
         </div>
         <p class="team-note" id="teamNote">Free. Email only, no payment, ever. You can leave any time.</p>
@@ -322,37 +323,26 @@
   </div>
 </footer>
 
-<!-- ============ Team list dialog ============ -->
+<!-- ============ Locked-slot dialog ============ -->
 <div class="scrim" id="teamScrim" role="dialog" aria-modal="true" aria-labelledby="teamDlgTitle">
   <div class="modal modal-team" id="teamDlg">
     <div class="modal-head">
       <div>
-        <p class="modal-eyebrow" id="teamEyebrow">Team list</p>
-        <h2 id="teamDlgTitle">Join the team list</h2>
+        <p class="modal-eyebrow" id="teamEyebrow">Locked — how to open the page</p>
+        <h2 id="teamDlgTitle">Confirm your email, unlock everything</h2>
       </div>
       <button class="icon-btn" id="teamClose" type="button" aria-label="Close">&#10005;</button>
     </div>
 
-    <form id="teamForm" novalidate>
-      <div class="field">
-        <label for="teamEmail">Your email</label>
-        <input type="email" id="teamEmail" autocomplete="email" placeholder="you@example.com" required>
-        <p class="hint" id="teamEmailHint">I send the team list and the updates. No payment, no spam, unsubscribe any time.</p>
-      </div>
-      <div class="field">
-        <label for="teamName">First name <span class="opt">(optional)</span></label>
-        <input type="text" id="teamName" maxlength="60" autocomplete="given-name" placeholder="Troy">
-      </div>
-      <label class="team-consent">
-        <input type="checkbox" id="teamConsent" required>
-        <span>Email me the team list and updates.</span>
-      </label>
-      <div class="modal-actions">
-        <button class="btn btn-purple" id="teamSubmit" type="submit">Send my request</button>
+    <div id="teamExplain">
+      <p class="team-dlg-body" id="teamBody"></p>
+      <a class="btn btn-purple btn-team-cta" id="teamCta" href="#" target="_blank" rel="noopener">Open the team page &#8599;</a>
+      <div class="team-dlg-foot">
+        <button class="btn btn-ghost" id="teamAlt" type="button">I already have a team code</button>
         <button class="btn btn-ghost" id="teamCancel" type="button">Not now</button>
       </div>
       <p class="hint" id="teamResult" hidden></p>
-    </form>
+    </div>
 
     <form id="codeForm" class="code-form" novalidate hidden>
       <div class="field">
@@ -362,6 +352,7 @@
       </div>
       <div class="modal-actions">
         <button class="btn btn-purple" type="submit">Unlock the page</button>
+        <button class="btn btn-ghost" id="codeBack" type="button">Back</button>
       </div>
       <p class="hint" id="codeResult" hidden></p>
     </form>

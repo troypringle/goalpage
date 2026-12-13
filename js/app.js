@@ -16,7 +16,8 @@
    EDIT YOUR SITES HERE: title, url, cooldownHours, and the one-line reason
    you recommend it (shown on the card). */
 var TEAM_SITE_LIMIT = 3;          /* slots 1-3 are unlocked for everyone */
-var TEAM_JOIN_EMAIL = "you@example.com";   /* ← your team list address */
+var TEAM_CAPTURE_URL = "https://example.com/team";  /* ← your capture page */
+var TEAM_JOIN_EMAIL = "you@example.com";            /* ← your team list address */
 
 var FEATURED_SITES = [
   { title: "Traffic Source 1", url: "", cooldownHours: 24,
@@ -141,7 +142,13 @@ var FEATURED_SITES = [
     joinTeamBtn: $("#joinTeamBtn"),
     haveCodeBtn: $("#haveCodeBtn"),
     teamScrim: $("#teamScrim"),
-    teamForm: $("#teamForm"),
+    teamExplain: $("#teamExplain"),
+    teamEyebrow: $("#teamEyebrow"),
+    teamDlgTitle: $("#teamDlgTitle"),
+    teamBody: $("#teamBody"),
+    teamCta: $("#teamCta"),
+    teamAlt: $("#teamAlt"),
+    codeBack: $("#codeBack"),
     codeForm: $("#codeForm"),
     teamEmail: $("#teamEmail"),
     teamName: $("#teamName"),
@@ -271,12 +278,16 @@ var FEATURED_SITES = [
 
     /* a team slot past the third, while the team list is not joined yet */
     if (isTeamSlot(index) && !teamUnlocked) {
+      var custom = index >= FEATURED;
       return '<li class="task task-locked" data-state="locked" data-index="' + index + '">' +
         '<span class="task-num">' + num + '</span>' +
         '<div class="task-body">' +
           '<p class="task-title"><span class="lock-ico" aria-hidden="true">\uD83D\uDD12</span> ' +
-            esc(task.title) + '</p>' +
-          '<p class="task-meta"><span class="lock-why">' + esc(task.why || "Join the team list to open this one.") + '</span></p>' +
+            (custom ? "Custom slot — locked" : esc(task.title)) + '</p>' +
+          '<p class="task-meta"><span class="lock-why">' +
+            (custom ? "Confirm your email to make this slot your own."
+                    : esc(task.why || "Confirm your email to open this one.")) +
+          '</span></p>' +
         '</div>' +
         '<div class="task-actions">' +
           '<button class="task-go task-go-unlock" type="button" data-action="join-team">Unlock \uD83D\uDD13</button>' +
@@ -333,11 +344,13 @@ var FEATURED_SITES = [
     var st = taskState(task, at);
 
     if (isTeamSlot(index) && !teamUnlocked) {
+      var customT = index >= FEATURED;
       return '<article class="tile tile-locked" data-state="locked" data-index="' + index + '">' +
         '<header class="tile-head"><span class="tile-num">' + num + '</span>' +
-          '<span class="tile-flag">\uD83D\uDD12 Team</span></header>' +
-        '<p class="tile-title">' + esc(task.title) + '</p>' +
-        '<p class="tile-meta">' + esc(task.why || "Join the team list to open this one.") + '</p>' +
+          '<span class="tile-flag">\uD83D\uDD12 Locked</span></header>' +
+        '<p class="tile-title">' + (customT ? "Custom slot" : esc(task.title)) + '</p>' +
+        '<p class="tile-meta">' + (customT ? "Confirm your email to make it yours."
+                                            : esc(task.why || "Confirm your email to open this one.")) + '</p>' +
         '<div class="tile-foot">' +
           '<button class="task-go task-go-unlock" type="button" data-action="join-team">Unlock</button>' +
         '</div></article>';
@@ -423,7 +436,7 @@ var FEATURED_SITES = [
 
     el.statDone.textContent = p.done;
     el.statReady.textContent = p.ready;
-    el.statEmpty.textContent = p.empty;
+    el.statEmpty.textContent = teamUnlocked ? p.empty : 0;
     el.sideDone.textContent = p.done;
     el.sideReady.textContent = p.ready;
     el.sideEmpty.textContent = p.empty;
@@ -1156,7 +1169,39 @@ var FEATURED_SITES = [
     render();
     renderTeamPanel();
   }
-  function isTeamSlot(index) { return index < FEATURED && index >= TEAM_SITE_LIMIT; }
+  /* Slots 4-9 AND every custom slot stay locked until the email is confirmed.
+     Nothing on this page is editable by a visitor who has not joined. */
+  function isTeamSlot(index) { return index >= TEAM_SITE_LIMIT; }
+
+  /* the dialog: what it takes, why, and one button to the capture page */
+  function teamDlgCopy() {
+    return {
+      eyebrow: "Locked — how to open the page",
+      title: "Confirm your email, unlock everything",
+      body:
+        "You get the first three traffic sources right away, and every tool on this page " +
+        "(the timers, the streak, your own board link) works without joining anything.\n\n" +
+        "The other six team sources and the six custom slots stay locked until your email is " +
+        "confirmed. That is the whole partnership: you get the rest of our list and every update, " +
+        "and the team gets another person actually showing up. No payment, nothing to buy, and you " +
+        "can leave any time.\n\n" +
+        "Step 1 — open the team page below and confirm your email.\n" +
+        "Step 2 — I send your team code back.\n" +
+        "Step 3 — paste the code here and the whole page opens.",
+      cta: "Open the team page \u2197",
+      ctaHref: TEAM_CAPTURE_URL,
+      alt: "I already have a team code"
+    };
+  }
+
+  function fillTeamDlg() {
+    var c = teamDlgCopy();
+    if (el.teamEyebrow) el.teamEyebrow.textContent = c.eyebrow;
+    if (el.teamDlgTitle) el.teamDlgTitle.textContent = c.title;
+    if (el.teamBody) el.teamBody.textContent = c.body;
+    if (el.teamCta) { el.teamCta.textContent = c.cta; el.teamCta.href = c.ctaHref; }
+    if (el.teamAlt) el.teamAlt.textContent = c.alt;
+  }
 
   function renderTeamPanel() {
     if (!el.teamChip) return;
@@ -1169,14 +1214,15 @@ var FEATURED_SITES = [
 
   function openTeamDialog(showCode) {
     if (!el.teamScrim) return;
-    el.teamForm.hidden = !!showCode;
+    fillTeamDlg();
+    el.teamExplain.hidden = !!showCode;
     el.codeForm.hidden = !showCode;
     el.teamResult.hidden = true;
     el.codeResult.hidden = true;
     el.teamScrim.classList.add("is-open");
     document.body.style.overflow = "hidden";
     setTimeout(function () {
-      (showCode ? el.teamCode : el.teamEmail).focus();
+      (showCode ? el.teamCode : el.teamCta).focus();
     }, 40);
   }
 
@@ -1399,6 +1445,8 @@ var FEATURED_SITES = [
   if (el.teamCancel) el.teamCancel.addEventListener("click", closeTeamDialog);
   if (el.teamScrim) el.teamScrim.addEventListener("click", function (e) { if (e.target === el.teamScrim) closeTeamDialog(); });
   if (el.teamForm) el.teamForm.addEventListener("submit", submitTeamForm);
+  if (el.teamAlt) el.teamAlt.addEventListener("click", function () { openTeamDialog(true); });
+  if (el.codeBack) el.codeBack.addEventListener("click", function () { openTeamDialog(false); });
   if (el.codeForm) el.codeForm.addEventListener("submit", submitCode);
   if (el.introUpBtn) el.introUpBtn.addEventListener("click", function () { moveIntro(false); });
   if (el.introDownBtn) el.introDownBtn.addEventListener("click", function () { moveIntro(true); });
