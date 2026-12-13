@@ -43,6 +43,7 @@ var FEATURED_SITES = [
 (function () {
   "use strict";
 
+  var BUILD = "goalpage-2026-12-13-a";   /* bump this on every push */
   var S = window.GoalPageStorage;
   var FEATURED = S.FEATURED_COUNT;   // 9
   var HOUR = 3600000;
