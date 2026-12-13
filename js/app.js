@@ -1037,9 +1037,16 @@ var FEATURED_SITES = [
   function saveIntroPref() {
     try { localStorage.setItem(INTRO_KEY, introMoved ? "bottom" : "top"); } catch (e) {}
   }
-  /* "has a link been saved?" = any real site or custom slot filled in */
+  /* "has a link been saved?" = any slot filled in with an actual URL, or any
+     custom slot the reader has set up. The nine featured slots carry a fixed
+     title out of the box, so a title alone does not count. */
   function hasSavedLink() {
-    return !!(state && Array.isArray(state.tasks) && state.tasks.some(S.isFilled));
+    if (!state || !Array.isArray(state.tasks)) return false;
+    return state.tasks.some(function (t) {
+      if (!t) return false;
+      if (String(t.url || "").trim()) return true;
+      return !t.locked && S.isFilled(t);
+    });
   }
 
   function applyIntro() {
