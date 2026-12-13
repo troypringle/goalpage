@@ -111,62 +111,7 @@
   <main class="main-col" id="main">
 
 
-    <section class="intro-tuck" id="introTuck" hidden>
-      <p class="intro-tuck-text">Your sites are up top. The intro and board-link section has moved to the bottom of the page.</p>
-      <button class="btn btn-ghost btn-tuck" id="introUpBtn" type="button">Move intro back up</button>
-    </section>
-
-    <section class="progress-card" aria-live="polite">
-      <div class="progress-top">
-        <p class="progress-msg" id="progressMsg">0% completed today.</p>
-        <div class="progress-pct" id="progressPct">0<small>%</small></div>
-      </div>
-      <div class="progress-track">
-        <div class="progress-bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
-             aria-valuenow="0" aria-label="Today's completed goals"><i id="progressFill"></i></div>
-      </div>
-      <ul class="progress-stats" id="progressStats">
-        <li><b id="statDone">0</b><span>Done</span></li>
-        <li><b id="statReady">0</b><span>Ready now</span></li>
-        <li><b id="statEmpty">6</b><span>Custom slots open</span></li>
-      </ul>
-      <div class="progress-actions">
-        <button class="btn btn-ghost" id="openAllBtn" type="button">Open all ready tasks</button>
-        <button class="btn btn-ghost" id="resetDayBtn" type="button">Reset day</button>
-      </div>
-    </section>
-
-    <section class="tasks" aria-labelledby="tasksTitle">
-      <div class="tasks-head">
-        <h2 id="tasksTitle">Today’s Priority Slots</h2>
-        <p class="instruction">Click any task link to launch the site and automatically mark your goal complete.</p>
-      </div>
-
-      <div class="filters" role="group" aria-label="Filter tasks">
-        <button type="button" data-filter="all" aria-pressed="true">All 15</button>
-        <button type="button" data-filter="ready" aria-pressed="false">Ready</button>
-        <button type="button" data-filter="done" aria-pressed="false">Completed</button>
-        <button type="button" data-filter="empty" aria-pressed="false">Custom open</button>
-      </div>
-
-      <h3 class="group-head">Featured Traffic Sources</h3>
-      <ol class="task-list" id="featuredList" start="1"></ol>
-
-
-      <div class="group-divider" role="separator">
-        <span class="group-badge">Your Custom Slots · 6 extra</span>
-        <p>Add your own safelists, traffic exchanges and links here — title, URL and cooldown are all yours.</p>
-      </div>
-
-      <h3 class="group-head">Your Custom Slots</h3>
-      <ol class="task-list" id="customList" start="10"></ol>
-    </section>
-
-    <section class="intro-tuck intro-tuck-bottom" id="introDownBar" hidden>
-      <button class="btn btn-ghost btn-tuck" id="introDownBtn" type="button">Move intro to the bottom</button>
-      <p class="intro-tuck-text">Already saved your link? Send the intro down so your sites come first.</p>
-    </section>
-
+    <div class="intro-slot" id="introSlotTop">
     <section class="hero" aria-label="About GoalPage">
       <div class="signal-bar" id="trafficRail" data-mode="auto">
         <span class="signal-lamps" aria-hidden="true">
@@ -224,6 +169,66 @@
         <span class="hero-cta-note">One short link. Paste it on any device and your whole board comes back.</span>
       </div>
     </section>
+    </div>
+
+    <section class="intro-tuck" id="introTuck" hidden>
+      <p class="intro-tuck-text">Your sites are up top. The intro and board-link section has moved to the bottom of the page.</p>
+      <button class="btn btn-ghost btn-tuck" id="introUpBtn" type="button">Move intro back up</button>
+    </section>
+
+    <section class="progress-card" aria-live="polite">
+      <div class="progress-top">
+        <p class="progress-msg" id="progressMsg">0% completed today.</p>
+        <div class="progress-pct" id="progressPct">0<small>%</small></div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+             aria-valuenow="0" aria-label="Today's completed goals"><i id="progressFill"></i></div>
+      </div>
+      <ul class="progress-stats" id="progressStats">
+        <li><b id="statDone">0</b><span>Done</span></li>
+        <li><b id="statReady">0</b><span>Ready now</span></li>
+        <li><b id="statEmpty">6</b><span>Custom slots open</span></li>
+      </ul>
+      <div class="progress-actions">
+        <button class="btn btn-ghost" id="openAllBtn" type="button">Open all ready tasks</button>
+        <button class="btn btn-ghost" id="resetDayBtn" type="button">Reset day</button>
+      </div>
+    </section>
+
+    <section class="tasks" aria-labelledby="tasksTitle">
+      <div class="tasks-head">
+        <h2 id="tasksTitle">Today’s Priority Slots</h2>
+        <p class="instruction">Click any task link to launch the site and automatically mark your goal complete.</p>
+      </div>
+
+      <div class="filters" role="group" aria-label="Filter tasks">
+        <button type="button" data-filter="all" aria-pressed="true">All 15</button>
+        <button type="button" data-filter="ready" aria-pressed="false">Ready</button>
+        <button type="button" data-filter="done" aria-pressed="false">Completed</button>
+        <button type="button" data-filter="empty" aria-pressed="false">Custom open</button>
+      </div>
+
+      <h3 class="group-head">Featured Traffic Sources</h3>
+      <ol class="task-list" id="featuredList" start="1"></ol>
+
+
+      <div class="group-divider" role="separator">
+        <span class="group-badge">Your Custom Slots · 6 extra</span>
+        <p>Add your own safelists, traffic exchanges and links here — title, URL and cooldown are all yours.</p>
+      </div>
+
+      <h3 class="group-head">Your Custom Slots</h3>
+      <ol class="task-list" id="customList" start="10"></ol>
+    </section>
+
+    <div class="intro-slot" id="introSlotBottom" hidden></div>
+
+    <section class="intro-tuck intro-tuck-bottom" id="introDownBar" hidden>
+      <button class="btn btn-ghost btn-tuck" id="introDownBtn" type="button">Move intro to the bottom</button>
+      <p class="intro-tuck-text">Already saved your link? Send the intro down so your sites come first.</p>
+    </section>
+
   </main>
 
   <!-- ---------- RIGHT SIDEBAR ---------- -->

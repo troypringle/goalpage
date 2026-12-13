@@ -112,6 +112,8 @@ var FEATURED_SITES = [
     hero: $(".hero"),
     introTuck: $("#introTuck"),
     introUpBtn: $("#introUpBtn"),
+    introSlotTop: $("#introSlotTop"),
+    introSlotBottom: $("#introSlotBottom"),
     introDownBar: $("#introDownBar"),
     introDownBtn: $("#introDownBtn"),
 
@@ -1042,6 +1044,12 @@ var FEATURED_SITES = [
 
   function applyIntro() {
     if (!el.hero) return;
+    var home = introMoved ? el.introSlotBottom : el.introSlotTop;
+    var away = introMoved ? el.introSlotTop : el.introSlotBottom;
+    if (home && el.hero.parentNode !== home) home.appendChild(el.hero);
+    if (away) away.hidden = true;
+    if (home) home.hidden = false;
+
     el.hero.classList.toggle("is-tucked", introMoved);
     if (el.introTuck) el.introTuck.hidden = !introMoved;
     if (el.introDownBar) el.introDownBar.hidden = introMoved || !hasSavedLink();

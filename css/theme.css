@@ -1854,9 +1854,12 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
 }
 .intro-tuck-bottom .intro-tuck-text{ font-size: 12.5px; }
 
+/* Two fixed slots. The intro lives in whichever one is currently "home":
+   slot 1 (above the progress card) or slot 2 (below the task lists). */
+.intro-slot[hidden]{ display: none; }
+
 /* once moved down, the intro reads as a closing section, not the opener */
 .hero.is-tucked{
-  order: 99;
   border-top: 1px solid var(--line, rgba(255,255,255,.08));
   padding-top: var(--s5);
   opacity: .92;
