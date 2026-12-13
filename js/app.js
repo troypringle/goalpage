@@ -1044,6 +1044,7 @@ var FEATURED_SITES = [
 
   function applyIntro() {
     if (!el.hero) return;
+    if (!hasSavedLink()) introMoved = false;   /* nothing saved yet: always show it on top */
     var home = introMoved ? el.introSlotBottom : el.introSlotTop;
     var away = introMoved ? el.introSlotTop : el.introSlotBottom;
     if (home && el.hero.parentNode !== home) home.appendChild(el.hero);
@@ -1052,7 +1053,11 @@ var FEATURED_SITES = [
 
     el.hero.classList.toggle("is-tucked", introMoved);
     if (el.introTuck) el.introTuck.hidden = !introMoved;
-    if (el.introDownBar) el.introDownBar.hidden = introMoved || !hasSavedLink();
+    if (el.introDownBar) {
+      var showDown = !introMoved && hasSavedLink();
+      if (showDown) el.introDownBar.removeAttribute("hidden");
+      else el.introDownBar.setAttribute("hidden", "");
+    }
   }
 
   function moveIntro(down) {
