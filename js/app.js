@@ -260,7 +260,6 @@ var FEATURED_SITES = [
       '<div class="task-body">' +
         '<p class="task-title" title="' + esc(task.title) + '">' +
           (st.done ? '<span class="check" aria-hidden="true">✓</span> ' : "") + esc(task.title) +
-           +
         '</p>' +
         '<p class="task-meta">' +
           '<span class="timer ' + timerClass + '">' + timerText + '</span>' +
