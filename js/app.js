@@ -304,7 +304,7 @@ var FEATURED_SITES = [
       '<div class="tile-foot">' +
         '<button class="task-go" type="button" data-action="go" data-index="' + index + '" data-variant="' +
           (st.hasUrl ? (st.done ? "done" : "ready") : "missing") + '">' +
-          (st.hasUrl ? "Open ↗" : "Add link") + '</button>' +
+          (st.hasUrl ? "Open ↗" : "Add link ↗") + '</button>' +
         (st.done ? '<button class="task-icon undo" type="button" data-action="undo" data-index="' + index +
           '" title="Undo" aria-label="Undo task ' + num + '">↺</button>' : "") +
         '<button class="task-icon" type="button" data-action="edit" data-index="' + index +
@@ -602,16 +602,18 @@ var FEATURED_SITES = [
     el.fTitle.value = task.title || "";
     el.fUrl.value = task.url || "";
 
-    /* Featured sites keep their name and link; only the timer is editable. */
+    /* The nine featured slots keep their name fixed, but their LINK is yours to
+       paste in — so the URL field is always editable. */
     el.fTitle.disabled = locked;
-    el.fUrl.disabled = locked;
+    el.fUrl.disabled = false;
+    el.fUrl.readOnly = false;
     el.fTitle.classList.toggle("is-locked", locked);
-    el.fUrl.classList.toggle("is-locked", locked);
+    el.fUrl.classList.remove("is-locked");
     el.titleHint.textContent = locked
       ? "Featured site — the name is fixed. You can change the cooldown below."
       : "Short and specific — this is what you’ll see on the card.";
     el.urlHint.textContent = locked
-      ? "Featured link — fixed, so your routine stays the same every day."
+      ? "Paste this site’s link here — then one click opens it and logs the task."
       : "Without https:// we add it for you.";
 
     setPresetUI(task.cooldownHours || 24);
@@ -635,20 +637,16 @@ var FEATURED_SITES = [
     var locked = !!task.locked;
 
     var title = locked ? task.title : el.fTitle.value.trim();
-    var rawUrl = locked ? task.url : el.fUrl.value.trim();
+    var rawUrl = el.fUrl.value.trim();          /* the link is editable on every slot */
 
-    if (!locked) {
-      if (!title && !rawUrl) { toast("Add a task title or a link first.", "bad"); el.fTitle.focus(); return; }
-      if (rawUrl && !S.isValidUrl(rawUrl)) { toast("That URL doesn’t look right — check it and try again.", "bad"); el.fUrl.focus(); return; }
-    }
+    if (!title && !rawUrl) { toast("Add a task title or a link first.", "bad"); el.fTitle.focus(); return; }
+    if (rawUrl && !S.isValidUrl(rawUrl)) { toast("That URL doesn’t look right — check it and try again.", "bad"); el.fUrl.focus(); return; }
 
     var hours = readHours();
     if (hours !== task.cooldownHours) task.lastDone = null;   // new timer, clean slate
     task.cooldownHours = hours;
-    if (!locked) {
-      task.title = title || S.hostOf(rawUrl);
-      task.url = rawUrl ? S.normUrl(rawUrl) : "";
-    }
+    task.title = title || S.hostOf(rawUrl);
+    task.url = rawUrl ? S.normUrl(rawUrl) : "";
 
     var num = editingIndex + 1;
     persist();
