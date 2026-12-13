@@ -260,7 +260,7 @@ var FEATURED_SITES = [
       '<div class="task-body">' +
         '<p class="task-title" title="' + esc(task.title) + '">' +
           (st.done ? '<span class="check" aria-hidden="true">✓</span> ' : "") + esc(task.title) +
-          (st.locked ? ' <span class="lock-tag">fixed site</span>' : "") +
+           +
         '</p>' +
         '<p class="task-meta">' +
           '<span class="timer ' + timerClass + '">' + timerText + '</span>' +
@@ -596,31 +596,29 @@ var FEATURED_SITES = [
     var locked = !!task.locked;
 
     el.modalEyebrow.textContent = index < FEATURED
-      ? "Priority #" + (index + 1) + " · Featured"
-      : "Priority #" + (index + 1) + " · Custom";
+      ? "Priority #" + (index + 1) + " · Featured slot"
+      : "Priority #" + (index + 1) + " · Custom slot";
     el.modalTitle.textContent = S.isFilled(task) ? "Edit task" : "Add a task";
     el.fTitle.value = task.title || "";
     el.fUrl.value = task.url || "";
 
-    /* The nine featured slots keep their name fixed, but their LINK is yours to
-       paste in — so the URL field is always editable. */
-    el.fTitle.disabled = locked;
+    /* Every slot is fully editable: rename the site AND paste its link. Nothing
+       in the editor is ever disabled — a locked featured slot only means the
+       page ships a default name and cooldown for it. */
+    el.fTitle.disabled = false;
+    el.fTitle.readOnly = false;
     el.fUrl.disabled = false;
     el.fUrl.readOnly = false;
-    el.fTitle.classList.toggle("is-locked", locked);
+    el.fTitle.classList.remove("is-locked");
     el.fUrl.classList.remove("is-locked");
-    el.titleHint.textContent = locked
-      ? "Featured site — the name is fixed. You can change the cooldown below."
-      : "Short and specific — this is what you’ll see on the card.";
-    el.urlHint.textContent = locked
-      ? "Paste this site’s link here — then one click opens it and logs the task."
-      : "Without https:// we add it for you.";
+    el.titleHint.textContent = "Name it whatever you like — this is what shows on the card.";
+    el.urlHint.textContent = "Paste the site’s link. Without https:// we add it for you.";
 
     setPresetUI(task.cooldownHours || 24);
     el.clearSlot.hidden = locked || !S.isFilled(task);
     el.scrim.classList.add("is-open");
     document.body.style.overflow = "hidden";
-    setTimeout(function () { (locked ? el.fPreset : el.fTitle).focus(); }, 40);
+    setTimeout(function () { el.fTitle.focus(); }, 40);
   }
 
   function closeEditor() {
@@ -636,8 +634,8 @@ var FEATURED_SITES = [
     var task = state.tasks[editingIndex];
     var locked = !!task.locked;
 
-    var title = locked ? task.title : el.fTitle.value.trim();
-    var rawUrl = el.fUrl.value.trim();          /* the link is editable on every slot */
+    var title = el.fTitle.value.trim();          /* the name is editable on every slot */
+    var rawUrl = el.fUrl.value.trim();           /* so is the link */
 
     if (!title && !rawUrl) { toast("Add a task title or a link first.", "bad"); el.fTitle.focus(); return; }
     if (rawUrl && !S.isValidUrl(rawUrl)) { toast("That URL doesn’t look right — check it and try again.", "bad"); el.fUrl.focus(); return; }
