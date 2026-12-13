@@ -1169,9 +1169,9 @@ var FEATURED_SITES = [
     render();
     renderTeamPanel();
   }
-  /* Slots 4-9 AND every custom slot stay locked until the email is confirmed.
-     Nothing on this page is editable by a visitor who has not joined. */
-  function isTeamSlot(index) { return index >= TEAM_SITE_LIMIT; }
+  /* ONE gate for the whole page: every slot past the third is locked until the
+     email is confirmed — featured and custom alike. Nothing else decides this. */
+  function isTeamSlot(index) { return Number(index) >= TEAM_SITE_LIMIT; }
 
   /* the dialog: what it takes, why, and one button to the capture page */
   function teamDlgCopy() {
