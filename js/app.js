@@ -1206,7 +1206,7 @@ var FEATURED_SITES = [
   function renderTeamPanel() {
     if (!el.teamChip) return;
     var open = teamUnlocked ? FEATURED : TEAM_SITE_LIMIT;
-    el.teamChip.textContent = teamUnlocked ? "All 9 open \u2713" : TEAM_SITE_LIMIT + " of " + FEATURED + " open";
+    el.teamChip.textContent = teamUnlocked ? "Unlocked \u2713" : TEAM_SITE_LIMIT + " of " + FEATURED + " open";
     el.teamPanel.classList.toggle("is-unlocked", teamUnlocked);
     if (el.joinTeamBtn) el.joinTeamBtn.hidden = teamUnlocked;
     if (el.haveCodeBtn) el.haveCodeBtn.hidden = teamUnlocked;
@@ -1280,8 +1280,8 @@ var FEATURED_SITES = [
     if (given === TEAM_CODE) {
       setTeamUnlocked(true);
       el.codeResult.hidden = false;
-      el.codeResult.textContent = "Unlocked — all nine are open. Welcome to the team.";
-      toast("All nine traffic sources unlocked.", "good");
+      el.codeResult.textContent = "Unlocked — all nine sources and your six custom slots are open. Welcome to the team.";
+      toast("Unlocked — the whole page is yours now.", "good");
       setTimeout(closeTeamDialog, 900);
     } else {
       el.codeResult.hidden = false;
