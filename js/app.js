@@ -16,7 +16,7 @@
    EDIT YOUR SITES HERE: title, url, cooldownHours, and the one-line reason
    you recommend it (shown on the card). */
 var TEAM_SITE_LIMIT = 3;          /* slots 1-3 are unlocked for everyone */
-var TEAM_CAPTURE_URL = "https://example.com/team";  /* ← your capture page */
+var TEAM_CAPTURE_URL = "https://lllpg.com/nmn9xync/";  /* ← your capture page */
 var TEAM_JOIN_EMAIL = "you@example.com";            /* ← your team list address */
 
 var FEATURED_SITES = [
