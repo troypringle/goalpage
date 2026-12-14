@@ -142,6 +142,9 @@ var FEATURED_SITES = [
     teamChip: $("#teamChip"),
     joinTeamBtn: $("#joinTeamBtn"),
     haveCodeBtn: $("#haveCodeBtn"),
+    joinStrip: $("#joinStrip"),
+    joinStripJoin: $("#joinStripJoin"),
+    joinStripCode: $("#joinStripCode"),
     teamScrim: $("#teamScrim"),
     teamExplain: $("#teamExplain"),
     teamEyebrow: $("#teamEyebrow"),
@@ -1258,6 +1261,7 @@ var FEATURED_SITES = [
     el.teamPanel.classList.toggle("is-unlocked", teamUnlocked);
     if (el.joinTeamBtn) el.joinTeamBtn.hidden = teamUnlocked;
     if (el.haveCodeBtn) el.haveCodeBtn.hidden = teamUnlocked;
+    if (el.joinStrip) el.joinStrip.hidden = teamUnlocked;
   }
 
   function openTeamDialog(showCode) {
@@ -1489,6 +1493,8 @@ var FEATURED_SITES = [
   el.heroBookmarkBtn.addEventListener("click", copyBoardLink);
   if (el.joinTeamBtn) el.joinTeamBtn.addEventListener("click", function () { openTeamDialog(false); });
   if (el.haveCodeBtn) el.haveCodeBtn.addEventListener("click", function () { openTeamDialog(true); });
+  if (el.joinStripJoin) el.joinStripJoin.addEventListener("click", function () { openTeamDialog(false); });
+  if (el.joinStripCode) el.joinStripCode.addEventListener("click", function () { openTeamDialog(true); });
   if (el.teamClose) el.teamClose.addEventListener("click", closeTeamDialog);
   if (el.teamCancel) el.teamCancel.addEventListener("click", closeTeamDialog);
   if (el.teamScrim) el.teamScrim.addEventListener("click", function (e) { if (e.target === el.teamScrim) closeTeamDialog(); });
