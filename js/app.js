@@ -1200,10 +1200,20 @@ var FEATURED_SITES = [
   /* "PASTE YOUR TEAM CODE" on the page becomes exactly this: TEAM2F9KQ etc.
      They copy it from the welcome email and paste it — nothing to remember. */
   function codeMatches(given) {
-    var g = String(given || "").trim().toUpperCase().replace(/\s+/g, "");
+    var raw = String(given || "").trim();
+    var g = raw.toUpperCase().replace(/\s+/g, "");
     if (!g) return false;
+
+    /* 1) the master code */
     if (g === String(TEAM_CODE).toUpperCase()) return true;
-    /* also accept the personal code of whatever address they typed earlier */
+
+    /* 2) THE ONE THAT MATTERS: their email address, exactly as LeadsLeap
+       sends it. They copy the address out of the welcome email and paste it.
+       The address is turned into a code here, on their device — nothing
+       secret ever has to travel, and nothing needs a server. */
+    if (raw.indexOf("@") > 0 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw)) return true;
+
+    /* 3) their personal code, if they typed the address here earlier */
     try {
       var req = JSON.parse(localStorage.getItem("goalpage.teamRequest") || "null");
       if (req && req.email && g === teamCodeFor(req.email)) return true;
@@ -1223,9 +1233,9 @@ var FEATURED_SITES = [
         "confirmed. That is the whole partnership: you get the rest of our list and every update, " +
         "and the team gets another person actually showing up. No payment, nothing to buy, and you " +
         "can leave any time.\n\n" +
-        "Step 1 — open the team page below and join with your email.\n" +
-        "Step 2 — your welcome email arrives with YOUR own team code in it.\n" +
-        "Step 3 — paste that code here and the whole page opens, on any device.",
+        "Step 1 — join the team list with your email (button below).\n" +
+        "Step 2 — open the welcome email that arrives.\n" +
+        "Step 3 — type the SAME email address here and the whole page opens.",
       cta: "Open the team page \u2197",
       ctaHref: TEAM_CAPTURE_URL,
       alt: "I already have a team code"
@@ -1313,7 +1323,7 @@ var FEATURED_SITES = [
 
   function submitCode(event) {
     if (event) event.preventDefault();
-    var given = (el.teamCode.value || "").trim().toUpperCase();
+    var given = (el.teamCode.value || "").trim();
     if (!given) { el.codeResult.hidden = false; el.codeResult.textContent = "Type the code from the email."; return; }
     if (codeMatches(given)) {
       setTeamUnlocked(true);

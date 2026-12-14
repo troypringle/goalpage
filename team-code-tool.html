@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GoalPage — team code lookup</title>
+<style>
+  :root{ --bg:#0A0A0A; --card:#161616; --purple:#B026FF; --green:#39FF14; --gray:#B3B3B3; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; min-height:100vh; display:grid; place-items:center; padding:24px;
+        background:var(--bg); color:#fff;
+        font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .card{ width:100%; max-width:460px; background:var(--card); border:1px solid rgba(176,38,255,.4);
+         border-radius:16px; padding:26px; box-shadow:0 0 0 1px rgba(176,38,255,.1),0 20px 50px rgba(0,0,0,.6); }
+  h1{ margin:0 0 6px; font-size:20px; letter-spacing:-.2px; }
+  p.sub{ margin:0 0 20px; font-size:13px; color:var(--gray); }
+  label{ display:block; font-size:12px; font-weight:700; letter-spacing:.05em;
+         text-transform:uppercase; color:var(--gray); margin-bottom:6px; }
+  input{ width:100%; padding:13px 14px; font-size:16px; border-radius:10px;
+         border:1px solid rgba(255,255,255,.16); background:#0E0E0E; color:#fff; }
+  input:focus{ outline:2px solid var(--purple); outline-offset:1px; }
+  .out{ margin-top:18px; padding:16px; border-radius:12px; text-align:center;
+        border:1px dashed rgba(57,255,20,.5); background:rgba(57,255,20,.07); display:none; }
+  .out.show{ display:block; }
+  .code{ font-family:Consolas,monospace; font-size:26px; font-weight:900;
+         letter-spacing:4px; color:var(--green); word-break:break-all; }
+  .copy{ margin-top:12px; padding:10px 18px; border:0; border-radius:8px; cursor:pointer;
+         background:var(--purple); color:#fff; font-weight:800; font-size:14px; }
+  .hint{ margin-top:14px; font-size:12px; color:#8a8a8a; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>GoalPage team code</h1>
+    <p class="sub">Type a member's email to see the exact code they need. Same address, same code, every time.</p>
+
+    <label for="email">Member email</label>
+    <input id="email" type="email" autocomplete="off" placeholder="member@example.com">
+
+    <div class="out" id="out">
+      <div class="code" id="code">—</div>
+      <button class="copy" id="copy" type="button">Copy code</button>
+    </div>
+
+    <p class="hint">Only this page needs the address — no list, no database, nothing stored.</p>
+  </main>
+
+<script>
+  var PREFIX = "TEAM";
+  function teamCodeFor(email) {
+    var e = String(email || "").trim().toLowerCase();
+    if (!e) return "";
+    var h = 2166136261;
+    for (var i = 0; i < e.length; i++) { h ^= e.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    var alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    var out = "";
+    for (var j = 0; j < 5; j++) { out += alphabet.charAt(h % alphabet.length); h = Math.floor(h / alphabet.length) + 7919; }
+    return PREFIX + out;
+  }
+  var input = document.getElementById("email"),
+      out = document.getElementById("out"),
+      code = document.getElementById("code"),
+      copy = document.getElementById("copy");
+
+  input.addEventListener("input", function () {
+    var c = teamCodeFor(input.value);
+    if (!c) { out.classList.remove("show"); return; }
+    code.textContent = c;
+    out.classList.add("show");
+  });
+  copy.addEventListener("click", function () {
+    navigator.clipboard.writeText(code.textContent).then(function () {
+      copy.textContent = "Copied ✓";
+      setTimeout(function () { copy.textContent = "Copy code"; }, 1600);
+    });
+  });
+</script>
+</body>
+</html>
