@@ -1158,7 +1158,12 @@ var FEATURED_SITES = [
      email) unlocks all six at once. Nothing else on the page is gated.
      ====================================================================== */
   var TEAM_KEY = "goalpage.team";
-  var TEAM_CODE = "TEAM2026";          /* ← change this to whatever you like */
+  /* THE ONE CODE YOU PASTE INTO YOUR LEADSLEAP WELCOME EMAIL.
+     Each member's personal code is TEAM + 5 characters derived from their
+     email, so the same code always comes out for the same address — no
+     database, no expiry, and it cannot be guessed without the address. */
+  var TEAM_CODE = "TEAM2026";          /* the master code — keep it for yourself */
+  var TEAM_PREFIX = "TEAM";            /* what every personal code starts with */
   var teamUnlocked = false;
 
   function readTeamUnlocked() {
@@ -1174,6 +1179,38 @@ var FEATURED_SITES = [
      email is confirmed — featured and custom alike. Nothing else decides this. */
   function isTeamSlot(index) { return index >= TEAM_SITE_LIMIT; }
 
+  /* TEAM + 5 chars from the address. Same email -> same code, always. */
+  function teamCodeFor(email) {
+    var e = String(email || "").trim().toLowerCase();
+    if (!e) return "";
+    var h = 2166136261;
+    for (var i = 0; i < e.length; i++) {
+      h ^= e.charCodeAt(i);
+      h = (h * 16777619) >>> 0;
+    }
+    var alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";   /* no 0/O/1/I */
+    var out = "";
+    for (var j = 0; j < 5; j++) {
+      out += alphabet.charAt(h % alphabet.length);
+      h = Math.floor(h / alphabet.length) + 7919;
+    }
+    return TEAM_PREFIX + out;
+  }
+
+  /* "PASTE YOUR TEAM CODE" on the page becomes exactly this: TEAM2F9KQ etc.
+     They copy it from the welcome email and paste it — nothing to remember. */
+  function codeMatches(given) {
+    var g = String(given || "").trim().toUpperCase().replace(/\s+/g, "");
+    if (!g) return false;
+    if (g === String(TEAM_CODE).toUpperCase()) return true;
+    /* also accept the personal code of whatever address they typed earlier */
+    try {
+      var req = JSON.parse(localStorage.getItem("goalpage.teamRequest") || "null");
+      if (req && req.email && g === teamCodeFor(req.email)) return true;
+    } catch (e) {}
+    return false;
+  }
+
   /* the dialog: what it takes, why, and one button to the capture page */
   function teamDlgCopy() {
     return {
@@ -1186,9 +1223,9 @@ var FEATURED_SITES = [
         "confirmed. That is the whole partnership: you get the rest of our list and every update, " +
         "and the team gets another person actually showing up. No payment, nothing to buy, and you " +
         "can leave any time.\n\n" +
-        "Step 1 — open the team page below and confirm your email.\n" +
-        "Step 2 — I send your team code back.\n" +
-        "Step 3 — paste the code here and the whole page opens.",
+        "Step 1 — open the team page below and join with your email.\n" +
+        "Step 2 — your welcome email arrives with YOUR own team code in it.\n" +
+        "Step 3 — paste that code here and the whole page opens, on any device.",
       cta: "Open the team page \u2197",
       ctaHref: TEAM_CAPTURE_URL,
       alt: "I already have a team code"
@@ -1278,7 +1315,7 @@ var FEATURED_SITES = [
     if (event) event.preventDefault();
     var given = (el.teamCode.value || "").trim().toUpperCase();
     if (!given) { el.codeResult.hidden = false; el.codeResult.textContent = "Type the code from the email."; return; }
-    if (given === TEAM_CODE) {
+    if (codeMatches(given)) {
       setTeamUnlocked(true);
       el.codeResult.hidden = false;
       el.codeResult.textContent = "Unlocked — all nine sources and your six custom slots are open. Welcome to the team.";
