@@ -1963,7 +1963,7 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
   gap: 14px;
   width: 100%;
   padding: 26px 40px;
-  border: 2px solid rgba(176,38,255,.75);
+  border: 0;
   border-radius: 16px;
   cursor: pointer;
   font-family: inherit;
