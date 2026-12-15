@@ -1944,10 +1944,86 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
   max-width: 78ch;
 }
 .team-why strong{ color: var(--white); }
+/* the main button pulses so the eye lands on it */
+.join-strip-actions .btn-purple{
+  animation: ctaPulse 1.9s ease-in-out infinite;
+}
+@keyframes ctaPulse{
+  0%,100%{ transform: scale(1);     box-shadow: 0 0 0 0 rgba(176,38,255,.55), 0 6px 18px rgba(0,0,0,.4); }
+  50%    { transform: scale(1.035); box-shadow: 0 0 0 10px rgba(176,38,255,0), 0 6px 22px rgba(176,38,255,.35); }
+}
+@media (prefers-reduced-motion: reduce){
+  .join-strip-actions .btn-purple{ animation: none; }
+}
+
+/* the single big unlock button */
+.btn-unlock{
+  position: relative;
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 14px;
+  width: 100%;
+  padding: 26px 40px;
+  border: 2px solid rgba(176,38,255,.75);
+  border-radius: 16px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  /* the text is the loud part: green letters, purple glow, dark outline */
+  color: #39FF14;
+  background: #0A0A0A;
+  -webkit-text-stroke: 1px #0A0A0A;
+  text-shadow:
+    0 0 2px #0A0A0A,
+    0 2px 0 #0A0A0A,
+    0 3px 0 rgba(0,0,0,.85),
+    0 0 10px rgba(57,255,20,.95),
+    0 0 22px rgba(57,255,20,.75),
+    0 0 40px rgba(176,38,255,.90),
+    0 0 64px rgba(176,38,255,.60);
+  box-shadow:
+    0 0 0 3px rgba(176,38,255,.20),
+    0 10px 34px rgba(176,38,255,.45),
+    inset 0 0 26px rgba(176,38,255,.16);
+  animation: ctaPulse 1.9s ease-in-out infinite;
+  transition: filter .15s ease, transform .12s ease;
+  overflow: hidden;
+}
+/* a light sweep across the face, so it reads as alive even in a still glance */
+.btn-unlock::after{
+  content: "";
+  position: absolute; top: 0; left: -60%;
+  width: 45%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+  transform: skewX(-18deg);
+  animation: ctaSweep 3.4s ease-in-out infinite;
+}
+.btn-unlock:hover{ filter: brightness(1.08); }
+.btn-unlock:active{ transform: translateY(2px) scale(.99); }
+.btn-unlock:focus-visible{ outline: 3px solid #B026FF; outline-offset: 4px; }
+@keyframes ctaPulse{
+  0%,100%{ transform: scale(1);     box-shadow: 0 0 0 3px rgba(176,38,255,.18), 0 10px 34px rgba(176,38,255,.40), inset 0 0 22px rgba(176,38,255,.14); }
+  50%    { transform: scale(1.025); box-shadow: 0 0 0 12px rgba(176,38,255,.10), 0 14px 44px rgba(176,38,255,.70), inset 0 0 34px rgba(176,38,255,.24); }
+}
+@keyframes ctaSweep{
+  0%   { left: -60%; }
+  55%  { left: 130%; }
+  100% { left: 130%; }
+}
+@media (max-width: 640px){
+  .btn-unlock{ padding: 22px 18px; font-size: 20px; letter-spacing: .03em; }
+}
+@media (prefers-reduced-motion: reduce){
+  .btn-unlock{ animation: none; }
+  .btn-unlock::after{ animation: none; display: none; }
+}
+
 /* ---------- Join strip, directly above the traffic light ---------- */
 .join-strip{
   margin: 0 0 14px;
-  padding: 16px 18px 14px;
+  padding: 22px 20px 20px;
   border-radius: 14px;
   border: 1px solid rgba(176,38,255,.55);
   background:
@@ -1961,13 +2037,6 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
   0%,100%{ box-shadow: 0 0 0 1px rgba(176,38,255,.10), 0 10px 30px rgba(0,0,0,.45); }
   50%    { box-shadow: 0 0 0 2px rgba(176,38,255,.42), 0 10px 34px rgba(176,38,255,.22); }
 }
-.join-strip-head{
-  margin: 0 0 12px;
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: .01em;
-  color: #fff;
-}
 .join-strip-actions{
   display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
 }
@@ -1979,7 +2048,6 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
 .join-strip[hidden]{ display: none; }
 @media (max-width: 560px){
   .join-strip-actions .btn{ width: 100%; }
-  .join-strip-head{ font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce){
   .join-strip{ animation: none; }
