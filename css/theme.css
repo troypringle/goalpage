@@ -401,7 +401,7 @@ main > section + section{ margin-top: var(--s5); }
 
 .task{
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--s3);
   padding: var(--s3) var(--s4);
@@ -466,6 +466,31 @@ main > section + section{ margin-top: var(--s5); }
   background: var(--green);
   box-shadow: 0 0 14px rgba(57,255,20,.55);
 }
+
+/* drag handle — grab it to reorder */
+.task-drag{
+  flex: 0 0 auto;
+  width: 16px;
+  display: grid; place-items: center;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: -1px;
+  color: #4A4A4A;
+  cursor: grab;
+  user-select: none;
+  transition: color .15s;
+}
+.task:hover .task-drag{ color: var(--purple); }
+.task-drag:active{ cursor: grabbing; }
+.task.is-dragging{ opacity: .45; }
+.task.is-drop-target{
+  border-color: var(--purple);
+  box-shadow: 0 0 0 1px rgba(176,38,255,.35), 0 0 26px rgba(176,38,255,.45);
+}
+
+/* the position box in the editor */
+.field-order{ display: flex; flex-direction: column; }
+.field-order input{ max-width: 120px; }
 
 .task-body{ min-width: 0; }
 

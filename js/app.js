@@ -110,6 +110,7 @@ var FEATURED_SITES = [
     clearSlot: $("#clearSlotBtn"),
     form: $("#taskForm"),
     fTitle: $("#fTitle"),
+    fOrder: $("#fOrder"),
     fUrl: $("#fUrl"),
     titleHint: $("#titleHint"),
     urlHint: $("#urlHint"),
@@ -299,6 +300,7 @@ var FEATURED_SITES = [
 
     if (!st.filled) {
       return '<li class="task" data-state="empty" data-index="' + index + '">' +
+        '<span class="task-drag" draggable="true" title="Drag to reorder" aria-hidden="true">⋮⋮</span>' +
         '<span class="task-num">' + num + '</span>' +
         '<div class="task-body"><p class="task-title">Click Edit to add task &amp; link</p></div>' +
         '<div class="task-actions">' +
@@ -321,6 +323,7 @@ var FEATURED_SITES = [
 
     return '<li class="task" data-state="' + (st.done ? "done" : "ready") + '" data-index="' + index +
         '" data-locked="' + (st.locked ? "true" : "false") + '">' +
+      '<span class="task-drag" draggable="true" title="Drag to reorder" aria-hidden="true">⋮⋮</span>' +
       '<span class="task-num">' + num + '</span>' +
       '<div class="task-body">' +
         '<p class="task-title" title="' + esc(task.title) + '">' +
@@ -677,6 +680,7 @@ var FEATURED_SITES = [
       : "Priority #" + (index + 1) + " · Custom slot";
     el.modalTitle.textContent = S.isFilled(task) ? "Edit task" : "Add a task";
     el.fTitle.value = task.title || "";
+    el.fOrder.value = String(index + 1);
     el.fUrl.value = task.url || "";
 
     /* Every slot is fully editable: rename the site AND paste its link. Nothing
@@ -724,10 +728,18 @@ var FEATURED_SITES = [
     task.url = rawUrl ? S.normUrl(rawUrl) : "";
 
     var num = editingIndex + 1;
+    var wanted = parseInt(el.fOrder ? el.fOrder.value : "", 10);
     persist();
+    if (isFinite(wanted) && wanted >= 1 && wanted <= state.tasks.length && wanted - 1 !== editingIndex) {
+      state.tasks.splice(editingIndex, 1);
+      state.tasks.splice(wanted - 1, 0, task);
+      num = wanted;
+      toast("Priority #" + num + " saved and moved.", "good");
+    } else {
+      toast("Priority #" + num + " saved.", "good");
+    }
     render();
     closeEditor();
-    toast("Priority #" + num + " saved.", "good");
   }
 
   function clearSlot() {
@@ -740,6 +752,29 @@ var FEATURED_SITES = [
     render();
     closeEditor();
     toast("Slot cleared.", "");
+  }
+
+  /* ======================================================================
+     Reordering — drag a row, or type a number
+     The slot number IS the position in state.tasks, so moving a task is just
+     moving it in the array: every counter, timer and badge follows.
+     ====================================================================== */
+  function moveTask(from, to) {
+    if (from === to || from < 0 || to < 0) return false;
+    if (from >= state.tasks.length || to >= state.tasks.length) return false;
+    var moved = state.tasks.splice(from, 1)[0];
+    state.tasks.splice(to, 0, moved);
+    persist();
+    render();
+    toast("Moved to priority #" + (to + 1) + ".", "good");
+    return true;
+  }
+
+  /* The "move to number" box lives in the editor, under the title. */
+  function applyOrderNumber(index) {
+    var n = parseInt(el.fOrder ? el.fOrder.value : "", 10);
+    if (!isFinite(n) || n < 1 || n > state.tasks.length) return;
+    moveTask(index, n - 1);
   }
 
   /* ======================================================================
@@ -1448,6 +1483,55 @@ var FEATURED_SITES = [
   el.featuredList.addEventListener("click", onTaskClick);
   el.customList.addEventListener("click", onTaskClick);
   el.tileGrid.addEventListener("click", onTaskClick);
+
+  /* Drag a row by its handle to reorder. Only the handle is draggable, so
+     selecting text or pressing a button never starts a drag by accident. */
+  function wireDrag(list) {
+    if (!list) return;
+    var dragFrom = -1;
+
+    list.addEventListener("dragstart", function (event) {
+      var handle = event.target.closest ? event.target.closest(".task-drag") : null;
+      if (!handle) { event.preventDefault(); return; }
+      var row = handle.closest(".task");
+      if (!row) { event.preventDefault(); return; }
+      dragFrom = parseInt(row.dataset.index, 10);
+      row.classList.add("is-dragging");
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", String(dragFrom));
+      }
+    });
+
+    list.addEventListener("dragover", function (event) {
+      if (dragFrom < 0) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      var row = event.target.closest ? event.target.closest(".task") : null;
+      var rows = $$(".task", list);
+      rows.forEach(function (r) { r.classList.remove("is-drop-target"); });
+      if (row && parseInt(row.dataset.index, 10) !== dragFrom) row.classList.add("is-drop-target");
+    });
+
+    list.addEventListener("drop", function (event) {
+      if (dragFrom < 0) return;
+      event.preventDefault();
+      var row = event.target.closest ? event.target.closest(".task") : null;
+      var rows = $$(".task", list);
+      rows.forEach(function (r) { r.classList.remove("is-drop-target", "is-dragging"); });
+      if (!row) { dragFrom = -1; return; }
+      var to = parseInt(row.dataset.index, 10);
+      if (isFinite(to) && to !== dragFrom) moveTask(dragFrom, to);
+      dragFrom = -1;
+    });
+
+    list.addEventListener("dragend", function () {
+      $$(".task", list).forEach(function (r) { r.classList.remove("is-dragging", "is-drop-target"); });
+      dragFrom = -1;
+    });
+  }
+  wireDrag(el.featuredList);
+  wireDrag(el.customList);
 
   $$(".filters button").forEach(function (btn) {
     btn.addEventListener("click", function () {

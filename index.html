@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title>GoalPage — Daily Safelist &amp; Traffic Tracker</title>
 <meta name="description" content="GoalPage: 15 priority traffic slots with smart cooldown timers, a daily streak, a daily action alarm and one-tap board links. Created by Troy Pringle.">
-<link rel="stylesheet" href="css/theme.css?v=66bd626820b62d64bf2eb62c">
+<link rel="stylesheet" href="css/theme.css?v=dfd66d7420b62d647fe55cf1">
 </head>
 <body>
 
@@ -387,6 +387,12 @@
         <p class="hint" id="titleHint">Short and specific — this is what you’ll see on the card.</p>
       </div>
 
+      <div class="field field-order">
+        <label for="fOrder">Position on the board</label>
+        <input type="number" id="fOrder" min="1" max="15" step="1" inputmode="numeric" value="1">
+        <p class="hint" id="orderHint">Type a number to move this task there — or drag its handle on the list.</p>
+      </div>
+
       <div class="field">
         <label for="fUrl">Destination URL</label>
         <input type="text" id="fUrl" maxlength="500" autocomplete="off" spellcheck="false" placeholder="herculist.com">
@@ -433,7 +439,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
 
-<script src="js/storage.js?v=66bd626820b62d64bf2eb62c"></script>
-<script src="js/app.js?v=66bd626820b62d64bf2eb62c"></script>
+<script src="js/storage.js?v=dfd66d7420b62d647fe55cf1"></script>
+<script src="js/app.js?v=dfd66d7420b62d647fe55cf1"></script>
 </body>
 </html>
