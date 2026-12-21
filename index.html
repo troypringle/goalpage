@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="dark">
 <title>GoalPage — Daily Safelist &amp; Traffic Tracker</title>
 <meta name="description" content="GoalPage: 15 priority traffic slots with smart cooldown timers, a daily streak, a daily action alarm and one-tap board links. Created by Troy Pringle.">
-<link rel="stylesheet" href="css/theme.css?v=dfd66d7420b62d647fe55cf1">
+<link rel="stylesheet" href="css/theme.css?v=5d8caad33565a943abd1de74">
 </head>
 <body>
 
@@ -29,6 +29,7 @@
 <div class="flash-banner" role="region" aria-label="GoalPage">
   <div class="flash-edge" aria-hidden="true"></div>
   <div class="flash-inner">
+    <span class="flash-eyebrow" id="flashEyebrow">Your daily traffic routine</span>
     <span class="flash-spark" aria-hidden="true">✦</span>
     <p class="flash-text">SAVE THIS PAGE&nbsp;—&nbsp;DON'T LOSE YOUR STREAK</p>
     <span class="flash-spark" aria-hidden="true">✦</span>
@@ -46,8 +47,27 @@
     </a>
 
     <div class="header-slogan">
-      <h1 class="slogan-eyebrow">Your daily traffic routine</h1>
-      <h2 class="slogan" id="heroTitle">Small daily actions. Big affiliate results.</h2>
+      <div class="signal-bar signal-bar-head" id="trafficRail" data-mode="auto">
+        <span class="signal-lamps" aria-hidden="true">
+        <span class="lamp lamp-red is-lit"></span>
+        <span class="lamp lamp-amber"></span>
+        <span class="lamp lamp-green"></span>
+        </span>
+
+        <span class="hero-status-text" id="trafficLabel">Loading</span>
+
+        <span class="signal-sep" aria-hidden="true"></span>
+
+        <button class="signal-toggle" id="signalToggle" type="button"
+        aria-pressed="true" title="Stop the light flashing">
+        <span class="signal-dot" aria-hidden="true"></span>
+        <span id="signalToggleText">Light on</span>
+        </button>
+
+        <button class="signal-board" id="boardBtn" type="button" title="Open the full-screen tile board">
+        Board view
+        </button>
+      </div>
     </div>
 
     <div class="header-right">
@@ -114,41 +134,6 @@
     <div class="intro-slot" id="introSlotTop">
     <section class="hero" aria-label="About GoalPage">
 
-      <!-- ---------- Join strip: sits above the traffic light so it is the
-           first thing a visitor sees and can act on ---------- -->
-      <div class="join-strip" id="joinStrip">
-        <div class="join-strip-actions">
-          <button class="btn-unlock" id="joinStripJoin" type="button">CLICK HERE TO UNLOCK PAGE</button>
-        </div>
-        <p class="join-strip-note">Free. Email only, no payment, ever. You can leave any time.</p>
-      </div>
-
-      <div class="signal-bar" id="trafficRail" data-mode="auto">
-        <span class="signal-lamps" aria-hidden="true">
-          <span class="lamp lamp-red is-lit"></span>
-          <span class="lamp lamp-amber"></span>
-          <span class="lamp lamp-green"></span>
-        </span>
-
-        <span class="hero-status-text" id="trafficLabel">Loading</span>
-
-        <span class="signal-sep" aria-hidden="true"></span>
-
-        <button class="signal-toggle" id="signalToggle" type="button"
-                aria-pressed="true" title="Stop the light flashing">
-          <span class="signal-dot" aria-hidden="true"></span>
-          <span id="signalToggleText">Light on</span>
-        </button>
-
-        <button class="signal-board" id="boardBtn" type="button" title="Open the full-screen tile board">
-          Board view
-        </button>
-      </div>
-
-      <p class="hero-lede">
-        GoalPage is your daily traffic control panel: every site you work, every cooldown,
-        and exactly what is due right now — so you get seen instead of lost in the crowd.
-      </p>
       <p class="hero-warn">
         <strong>Momentum fades quietly.</strong> Skip a few days and open rates drop, leads go cold and the
         income you were building stops arriving. Consistency is the whole game — the work you repeat daily is
@@ -174,31 +159,65 @@
         </li>
       </ul>
 
-      <div class="hero-cta">
-        <button class="btn btn-cta" id="heroBookmarkBtn" type="button">Copy my board link</button>
-        <span class="hero-cta-note">One short link. Paste it on any device and your whole board comes back.</span>
-      </div>
     </section>
     </div>
 
-    <section class="progress-card" aria-live="polite">
-      <div class="progress-top">
-        <p class="progress-msg" id="progressMsg">0% completed today.</p>
-        <div class="progress-pct" id="progressPct">0<small>%</small></div>
+    <div class="join-strip" id="joinStrip">
+      <div class="join-strip-actions">
+        <button class="btn-unlock" id="joinStripJoin" type="button">CLICK HERE TO UNLOCK PAGE</button>
       </div>
-      <div class="progress-track">
-        <div class="progress-bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
-             aria-valuenow="0" aria-label="Today's completed goals"><i id="progressFill"></i></div>
+      <p class="join-strip-note">Free. Email only, no payment, ever. You can leave any time.</p>
+    </div>
+
+
+    <section class="top-band" aria-live="polite">
+      <div class="top-cta">
+        <button class="btn btn-cta" id="heroBookmarkBtn" type="button">Copy my board link</button>
+        <span class="hero-cta-note">One short link. Paste it on any device and your whole board comes back.</span>
       </div>
-      <ul class="progress-stats" id="progressStats">
-        <li><b id="statDone">0</b><span>Done</span></li>
-        <li><b id="statReady">0</b><span>Ready now</span></li>
-        <li><b id="statEmpty">6</b><span>Custom slots open</span></li>
-      </ul>
-      <div class="progress-actions">
-        <button class="btn btn-ghost" id="openAllBtn" type="button">Open all ready tasks</button>
-        <button class="btn btn-ghost" id="resetDayBtn" type="button">Reset day</button>
+
+      <div class="progress-card compact">
+        <div class="progress-top">
+          <p class="progress-msg" id="progressMsg">0% completed today.</p>
+          <div class="progress-pct" id="progressPct">0<small>%</small></div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-bar" id="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+               aria-valuenow="0" aria-label="Today's completed goals"><i id="progressFill"></i></div>
+        </div>
+        <ul class="progress-stats" id="progressStats">
+          <li><b id="statDone">0</b><span>Done</span></li>
+          <li><b id="statReady">0</b><span>Ready now</span></li>
+          <li><b id="statEmpty">6</b><span>Custom slots open</span></li>
+        </ul>
+        <div class="progress-actions">
+          <button class="btn btn-ghost" id="openAllBtn" type="button">Open all ready tasks</button>
+          <button class="btn btn-ghost" id="resetDayBtn" type="button">Reset day</button>
+        </div>
       </div>
+    </section>
+
+    <section class="tasks" aria-label="Traffic links">
+      <p class="instruction">Click any link below to launch the site and automatically mark your complete for your the time you set.</p>
+
+      <div class="filters" role="group" aria-label="Filter tasks">
+        <button type="button" data-filter="all" aria-pressed="true">All 15</button>
+        <button type="button" data-filter="ready" aria-pressed="false">Ready</button>
+        <button type="button" data-filter="done" aria-pressed="false">Completed</button>
+        <button type="button" data-filter="empty" aria-pressed="false">Custom open</button>
+      </div>
+
+      <h3 class="group-head">Featured Traffic Sources</h3>
+      <ol class="task-list" id="featuredList" start="1"></ol>
+
+
+      <div class="group-divider" role="separator">
+        <span class="group-badge">Your Custom Slots · 6 extra</span>
+        <p>Add your own sources and links here — title, URL and cooldown are all yours.</p>
+      </div>
+
+      <h3 class="group-head">Your Custom Slots</h3>
+      <ol class="task-list" id="customList" start="10"></ol>
     </section>
 
       <section class="team-panel" id="teamPanel" aria-labelledby="teamPanelTitle">
@@ -225,31 +244,6 @@
         <p class="team-note" id="teamNote">Free. Email only, no payment, ever. You can leave any time.</p>
       </section>
 
-    <section class="tasks" aria-labelledby="tasksTitle">
-      <div class="tasks-head">
-        <h2 id="tasksTitle">Today’s Priority Slots</h2>
-        <p class="instruction">Click any task link to launch the site and automatically mark your goal complete.</p>
-      </div>
-
-      <div class="filters" role="group" aria-label="Filter tasks">
-        <button type="button" data-filter="all" aria-pressed="true">All 15</button>
-        <button type="button" data-filter="ready" aria-pressed="false">Ready</button>
-        <button type="button" data-filter="done" aria-pressed="false">Completed</button>
-        <button type="button" data-filter="empty" aria-pressed="false">Custom open</button>
-      </div>
-
-      <h3 class="group-head">Featured Traffic Sources</h3>
-      <ol class="task-list" id="featuredList" start="1"></ol>
-
-
-      <div class="group-divider" role="separator">
-        <span class="group-badge">Your Custom Slots · 6 extra</span>
-        <p>Add your own sources and links here — title, URL and cooldown are all yours.</p>
-      </div>
-
-      <h3 class="group-head">Your Custom Slots</h3>
-      <ol class="task-list" id="customList" start="10"></ol>
-    </section>
 
     <div class="intro-slot" id="introSlotBottom" hidden></div>
 
@@ -277,6 +271,11 @@
         <li><span>Last saved</span><b id="sideSaved">—</b></li>
       </ul>
     </section>
+
+    <p class="strip-lede sidebar-quote">
+      GoalPage is your daily traffic control panel: every site you work, every cooldown,
+      and exactly what is due right now — so you get seen instead of lost in the crowd.
+    </p>
 
     <section class="widget" aria-labelledby="alarmTitle">
       <div class="widget-head">
@@ -326,7 +325,7 @@
 <footer class="site-footer">
   <div class="shell">
     <section class="intro-tuck" id="introTuck" hidden>
-      <p class="intro-tuck-text">Your sites are up top. The intro and board-link section has moved to the bottom of the page.</p>
+      <p class="intro-tuck-text" id="introTuckText">Your sites are up top. The intro and board-link section has moved to the bottom of the page.</p>
       <button class="btn btn-ghost btn-tuck" id="introUpBtn" type="button">Move intro back up</button>
     </section>
     <p>GoalPage — Team Bonus Tool by Troy Pringle</p>
@@ -387,6 +386,18 @@
         <p class="hint" id="titleHint">Short and specific — this is what you’ll see on the card.</p>
       </div>
 
+      <div class="field">
+        <label for="fAff">Your affiliate / join link (optional)</label>
+        <input type="text" id="fAff" maxlength="500" autocomplete="off" spellcheck="false" placeholder="https://yoursite.com/aff/12345">
+        <p class="hint" id="affHint">For people who are not members yet — this is the button they get. Members keep their own login link above.</p>
+      </div>
+
+      <div class="field">
+        <label for="fBlurb">Short description (optional)</label>
+        <input type="text" id="fBlurb" maxlength="160" autocomplete="off" placeholder="e.g. Daily mailer — 3 credits per click">
+        <p class="hint" id="blurbHint">One line shown under the title, like a bookmark card. Keep it short.</p>
+      </div>
+
       <div class="field field-order">
         <label for="fOrder">Position on the board</label>
         <input type="number" id="fOrder" min="1" max="15" step="1" inputmode="numeric" value="1">
@@ -439,7 +450,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
 
-<script src="js/storage.js?v=dfd66d7420b62d647fe55cf1"></script>
-<script src="js/app.js?v=dfd66d7420b62d647fe55cf1"></script>
+<script src="js/storage.js?v=5d8caad33565a943abd1de74"></script>
+<script src="js/app.js?v=5d8caad33565a943abd1de74"></script>
 </body>
 </html>

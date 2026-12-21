@@ -80,6 +80,10 @@
     return {
       title: typeof t.title === "string" ? t.title.slice(0, 90) : "",
       url: typeof t.url === "string" ? t.url.slice(0, 500) : "",
+      /* where a non-member joins the site (your affiliate link) */
+      affUrl: typeof t.affUrl === "string" ? t.affUrl.slice(0, 500) : "",
+      /* a short note shown under the title, like a bookmark card */
+      blurb: typeof t.blurb === "string" ? t.blurb.slice(0, 160) : "",
       cooldownHours: clamp(hours, 1, 24 * 365),
       lastDone: isFinite(lastDone) && lastDone > 0 ? lastDone : null,
       locked: !!t.locked
@@ -259,7 +263,7 @@
   function encodeShareable(state) {
     return toBase64Url(JSON.stringify({
       v: 2,
-      t: state.tasks.map(function (t) { return [String(t.title || ""), String(t.url || ""), t.cooldownHours]; })
+      t: state.tasks.map(function (t) { return [String(t.title || ""), String(t.url || ""), t.cooldownHours, String(t.affUrl || ""), String(t.blurb || "")]; })
     }));
   }
 
@@ -278,6 +282,8 @@
             title: r[0],
             url: r[1],
             cooldownHours: r[2],
+            affUrl: r[3],
+            blurb: r[4],
             locked: i < FEATURED_COUNT
           }));
         } else {

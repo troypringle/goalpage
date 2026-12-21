@@ -307,6 +307,71 @@ main > section + section{ margin-top: var(--s5); }
 
 .progress-actions{ display: flex; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s4); }
 
+/* ---------- Compact progress strip (sits under the green Copy row) ----------
+   Same information, one tight band instead of a big card: small numbers in a
+   row, a slim bar, the two buttons on the right. */
+.progress-card.compact{
+  padding: var(--s3) 0 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+.progress-card.compact .progress-top{
+  align-items: center;
+  gap: var(--s3);
+  flex-wrap: nowrap;
+}
+.progress-card.compact .progress-msg{ font-size: 12.5px; letter-spacing: 0; max-width: none; }
+.progress-card.compact .progress-pct{ font-size: 15px; letter-spacing: -.5px; }
+.progress-card.compact .progress-pct small{ font-size: 10px; }
+.progress-card.compact .progress-track{ margin-top: var(--s2); }
+.progress-card.compact .progress-bar{ height: 6px; }
+.progress-card.compact .progress-stats{
+  display: flex;
+  gap: var(--s3);
+  margin-top: var(--s2);
+  flex-wrap: wrap;
+}
+.progress-card.compact .progress-stats li{
+  flex-direction: row;
+  align-items: baseline;
+  gap: 5px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.progress-card.compact .progress-stats b{ font-size: 12.5px; }
+.progress-card.compact .progress-stats span{ font-size: 10.5px; }
+.progress-card.compact .progress-actions{
+  margin-top: var(--s3);
+  gap: var(--s2);
+  /* on a wide screen the two buttons ride beside the numbers, so the whole
+     strip is three lines instead of four */
+  justify-content: flex-end;
+}
+@media (min-width: 900px){
+  .progress-card.compact{
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    column-gap: var(--s4);
+    align-items: center;
+  }
+  .top-band .progress-card.compact{ padding-top: var(--s3); }
+  .progress-card.compact .progress-top,
+  .progress-card.compact .progress-track,
+  .progress-card.compact .progress-stats{ grid-column: 1; }
+  .progress-card.compact .progress-actions{ grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+}
+.progress-card.compact .progress-actions .btn{
+  font-size: 11.5px;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+@media (max-width: 720px){
+  .progress-card.compact .progress-top{ flex-wrap: wrap; }
+}
+
 /* ---------- Panel (save & backup) ---------- */
 .panel{
   background: var(--card);
@@ -370,7 +435,7 @@ main > section + section{ margin-top: var(--s5); }
 .tasks-head{ margin-bottom: var(--s3); }
 .tasks-head h2{ font-size: 16px; font-weight: 750; letter-spacing: -.2px; }
 .instruction{
-  margin-top: 4px;
+  margin: 0 0 var(--s3);
   font-size: 13.5px;
   color: var(--gray);
   max-width: 70ch;
@@ -510,6 +575,16 @@ main > section + section{ margin-top: var(--s5); }
   white-space: normal;
 }
 
+.task-blurb{
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--gray-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .task-meta{
   display: flex;
   align-items: center;
@@ -526,7 +601,9 @@ main > section + section{ margin-top: var(--s5); }
 .timer.is-done{ color: var(--green); }
 .timer.is-ready{ color: var(--purple); }
 
-.task-actions{ display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.task-actions{ display: flex; align-items: center; gap: 6px; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; }
+/* a slot with a description gets a little more height so the note fits */
+.task:has(.task-blurb){ padding-top: 10px; padding-bottom: 10px; }
 
 .task-go{
   display: inline-flex; align-items: center; gap: 6px;
@@ -573,6 +650,59 @@ main > section + section{ margin-top: var(--s5); }
 }
 .task-icon:hover{ color: var(--white); border-color: #3F3F3F; background: var(--card-2); }
 .task-icon.undo:hover{ color: var(--green); border-color: var(--green-line); background: var(--green-soft); }
+
+/* the affiliate / join button — quieter than the main action, so it never
+   competes with "Open & complete" */
+/* the affiliate / join button — gold on purple, the loudest thing in the row:
+   the button is the "join" path, so it has to stand out from "Open & complete" */
+.task-aff{
+  border: 2px solid #E0AC24;
+  background: linear-gradient(180deg, #9E22E8 0%, #6C0DBC 100%);
+  color: #E6BA3C;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  box-shadow: 0 0 16px rgba(232,182,46,.42), 0 0 32px rgba(176,38,255,.36),
+              inset 0 0 10px rgba(232,182,46,.18);
+  text-shadow: 0 0 8px rgba(232,182,46,.35);
+}
+.task-aff:hover{
+  color: #F0CE5E;
+  border-color: #F0CE5E;
+  background: linear-gradient(180deg, #B03AF0 0%, #7E16D0 100%);
+  box-shadow: 0 0 22px rgba(232,182,46,.6), 0 0 40px rgba(176,38,255,.5),
+              inset 0 0 12px rgba(255,216,102,.28);
+}
+/* the join mark: a gold coin with a plus, like a stack of chips */
+.task-aff .join-ico{
+  display: inline-grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1.5px solid #FFE27A;
+  background: radial-gradient(circle at 35% 30%, #FFF6C8 0%, #FFD24A 45%, #E0A21A 100%);
+  color: #5A2B00;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 900;
+  box-shadow: 0 0 8px rgba(255,201,60,.75), inset 0 0 4px rgba(255,255,255,.5);
+}
+/* a Join button with no link yet: still gold-framed, dashed, quieter fill */
+.task-aff[data-empty="true"]{
+  border-style: solid;
+  border-color: #E0AC24;
+  color: #E6BA3C;
+  background: linear-gradient(180deg, #8E1BD0 0%, #610AAE 100%);
+  box-shadow: 0 0 16px rgba(232,182,46,.42), 0 0 32px rgba(176,38,255,.36),
+              inset 0 0 10px rgba(232,182,46,.18);
+}
+.task-aff[data-empty="true"]:hover{
+  color: #FFD866;
+  border-color: #FFD866;
+  background: linear-gradient(180deg, #B03AF0 0%, #7E16D0 100%);
+  box-shadow: 0 0 22px rgba(232,182,46,.6), 0 0 40px rgba(176,38,255,.5);
+}
 
 .task-empty-note{
   padding: var(--s5);
@@ -946,6 +1076,29 @@ select{
   max-width: 22ch;
 }
 .hero-lede{ font-size: 14.5px; color: var(--gray); max-width: 60ch; }
+/* the same line, moved under the purple unlock box: smaller and quieter so
+   it reads as a caption, not a headline */
+.strip-lede{
+  margin: -4px 0 var(--s4);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--gray-dim);
+  max-width: 62ch;
+  text-align: center;
+}
+/* the same line, living in the left sidebar as a small quiet quote */
+.sidebar-quote{
+  margin: 0;
+  padding: var(--s3) var(--s4);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--gray-dim);
+  text-align: left;
+  max-width: none;
+  border-left: 3px solid rgba(176,38,255,.55);
+  background: rgba(176,38,255,.06);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
 .hero-warn{
   margin-top: var(--s3);
   font-size: 13.5px;
@@ -992,6 +1145,50 @@ select{
 }
 .btn-cta:hover{ background: linear-gradient(180deg, #5AFF3A, var(--green)); box-shadow: 0 0 34px rgba(57,255,20,.55); }
 .hero-cta-note{ font-size: 12.5px; color: var(--gray-dim); max-width: 34ch; }
+/* the Copy block, moved up out of the intro: compact, centred under the
+   unlock button so it reads as a small helper, not a second headline */
+.strip-cta{
+  justify-content: center;
+  margin-top: var(--s3);
+  gap: var(--s3);
+}
+/* the Copy button on its own at the top of the page: one row, button left,
+   the note sitting beside it */
+/* one green-framed band: the Copy row on top, the progress strip inside it */
+.top-band{
+  margin: -14px 0 calc(-1 * var(--s4));
+  padding: var(--s3) var(--s4) var(--s3);
+  border: 1px solid rgba(57,255,20,.32);
+  border-radius: 14px;
+  background: rgba(57,255,20,.045);
+}
+.top-cta{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0 0 var(--s3);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  border-bottom: 1px solid rgba(57,255,20,.16);
+}
+.top-cta .hero-cta-note{ font-size: 12.5px; max-width: none; text-align: left; }
+@media (max-width: 720px){
+  .top-cta .hero-cta-note{ text-align: center; }
+}
+.strip-cta .btn-cta{
+  font-size: 13px;
+  padding: 9px 16px;
+  border-radius: 9px;
+  box-shadow: 0 0 16px rgba(57,255,20,.28);
+}
+.strip-cta .hero-cta-note{ font-size: 11.5px; max-width: 40ch; text-align: left; }
+@media (max-width: 720px){
+  .strip-cta .hero-cta-note{ text-align: center; }
+}
 
 @media (max-width: 720px){
   .hero{ padding: var(--s5); }
@@ -1402,6 +1599,25 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
   padding: 11px var(--s4);
   min-height: 46px;
 }
+/* the green heading, moved up here from the header, smaller and left-aligned */
+.flash-eyebrow{
+  position: absolute;
+  left: var(--s4);
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #7CFF3F;
+  white-space: nowrap;
+  text-shadow: 0 0 6px rgba(57,255,20,.9), 0 0 14px rgba(57,255,20,.55);
+  animation: h1Glow 2.2s ease-in-out infinite !important;
+}
+@media (max-width: 900px){
+  .flash-eyebrow{ font-size: 11px; letter-spacing: .06em; }
+}
 .flash-text{
   font-family: var(--font);
   font-size: 15px;
@@ -1432,7 +1648,7 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
 
 @media (max-width: 720px){
   .flash-text{ font-size: 11.5px; letter-spacing: .1em; }
-  .flash-inner{ gap: 8px; padding: 9px var(--s3); min-height: 40px; }
+  .flash-inner{ gap: 8px; padding: 9px var(--s3) 9px 150px; min-height: 40px; }
   .flash-spark{ font-size: 13px; }
 }
 
@@ -1466,6 +1682,23 @@ input[type="time"]:focus{ outline: none; border-color: var(--purple); box-shadow
   text-align: center;
   pointer-events: none;
 }
+/* the traffic bar now lives in the header, under the glowing line */
+.signal-bar-head{
+  margin: 8px auto 0;
+  width: auto;
+  max-width: 100%;
+  padding: 7px 14px;
+  gap: 10px;
+  pointer-events: auto;
+}
+.signal-bar-head .lamp{ width: 16px; height: 16px; }
+.signal-bar-head .hero-status-text{ font-size: 13px; }
+.signal-bar-head .signal-toggle,
+.signal-bar-head .signal-board{ font-size: 12.5px; padding: 6px 12px; }
+/* the header block ignores pointer events so the page behind stays usable —
+   the bar's own controls must take them back, or they cannot be clicked */
+.signal-bar-head .signal-toggle,
+.signal-bar-head .signal-board{ pointer-events: auto; }
 .header-inner{ position: relative; }
 
 /* H1 — YOUR DAILY TRAFFIC ROUTINE — thick, bold, glowing green, centred */

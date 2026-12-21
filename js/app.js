@@ -110,6 +110,8 @@ var FEATURED_SITES = [
     clearSlot: $("#clearSlotBtn"),
     form: $("#taskForm"),
     fTitle: $("#fTitle"),
+    fAff: $("#fAff"),
+    fBlurb: $("#fBlurb"),
     fOrder: $("#fOrder"),
     fUrl: $("#fUrl"),
     titleHint: $("#titleHint"),
@@ -135,6 +137,7 @@ var FEATURED_SITES = [
     hero: $(".hero"),
     introTuck: $("#introTuck"),
     introUpBtn: $("#introUpBtn"),
+    introTuckText: $("#introTuckText"),
     introSlotTop: $("#introSlotTop"),
     introSlotBottom: $("#introSlotBottom"),
     introDownBar: $("#introDownBar"),
@@ -294,6 +297,9 @@ var FEATURED_SITES = [
           '</span></p>' +
         '</div>' +
         '<div class="task-actions">' +
+          '<button class="task-go task-aff" type="button" data-action="aff" data-index="' + index +
+            '" data-empty="true" title="Add a join link for this slot" aria-label="Join link for slot ' + num +
+            '"><span class="join-ico" aria-hidden="true">+</span>Join</button>' +
           '<button class="task-go task-go-unlock" type="button" data-action="join-team">Unlock \uD83D\uDD13</button>' +
         '</div></li>';
     }
@@ -304,6 +310,9 @@ var FEATURED_SITES = [
         '<span class="task-num">' + num + '</span>' +
         '<div class="task-body"><p class="task-title">Click Edit to add task &amp; link</p></div>' +
         '<div class="task-actions">' +
+          '<button class="task-go task-aff" type="button" data-action="aff" data-index="' + index +
+            '" data-empty="true" title="Add a join link for this slot" aria-label="Join link for slot ' + num +
+            '"><span class="join-ico" aria-hidden="true">+</span>Join</button>' +
           '<button class="btn btn-ghost" type="button" data-action="edit" data-index="' + index + '">Edit</button>' +
         '</div></li>';
     }
@@ -329,6 +338,7 @@ var FEATURED_SITES = [
         '<p class="task-title" title="' + esc(task.title) + '">' +
           (st.done ? '<span class="check" aria-hidden="true">✓</span> ' : "") + esc(task.title) +
         '</p>' +
+        (task.blurb ? '<p class="task-blurb">' + esc(task.blurb) + '</p>' : "") +
         '<p class="task-meta">' +
           '<span class="timer ' + timerClass + '">' + timerText + '</span>' +
           '<span class="sep">·</span><span>' + fmtCooldown(task.cooldownHours) + '</span>' +
@@ -336,6 +346,10 @@ var FEATURED_SITES = [
         '</p>' +
       '</div>' +
       '<div class="task-actions">' +
+        '<button class="task-go task-aff" type="button" data-action="aff" data-index="' + index +
+          '" data-empty="' + (task.affUrl ? "false" : "true") + '" title="' +
+          (task.affUrl ? "Open the join link for this site" : "Add a join link for this site") +
+          '" aria-label="Join link for ' + esc(task.title) + '"><span class="join-ico" aria-hidden="true">+</span>Join</button>' +
         '<button class="task-go" type="button" data-action="go" data-index="' + index + '" data-variant="' +
           (st.hasUrl ? goVariant : "missing") + '">' + (st.hasUrl ? goLabel : "Add link") + ' ↗</button>' +
         (st.done ? '<button class="task-icon undo" type="button" data-action="undo" data-index="' + index +
@@ -358,6 +372,9 @@ var FEATURED_SITES = [
         '<p class="tile-meta">' + (customT ? "Confirm your email to make it yours."
                                             : esc(task.why || "Confirm your email to open this one.")) + '</p>' +
         '<div class="tile-foot">' +
+          '<button class="task-go task-aff" type="button" data-action="aff" data-index="' + index +
+            '" data-empty="true" title="Add a join link for this slot">' +
+            '<span class="join-ico" aria-hidden="true">+</span>Join</button>' +
           '<button class="task-go task-go-unlock" type="button" data-action="join-team">Unlock</button>' +
         '</div></article>';
     }
@@ -368,6 +385,9 @@ var FEATURED_SITES = [
           '<span class="tile-flag">Custom</span></header>' +
         '<p class="tile-title">Click Edit to add task &amp; link</p>' +
         '<div class="tile-foot">' +
+          '<button class="task-go task-aff" type="button" data-action="aff" data-index="' + index +
+            '" data-empty="true" title="Add a join link for this slot">' +
+            '<span class="join-ico" aria-hidden="true">+</span>Join</button>' +
           '<button class="btn btn-ghost" type="button" data-action="edit" data-index="' + index + '">Edit slot</button>' +
         '</div></article>';
     }
@@ -382,6 +402,10 @@ var FEATURED_SITES = [
       '<p class="tile-meta">' + fmtCooldown(task.cooldownHours) +
         (st.host ? ' · ' + esc(st.host) : "") + '</p>' +
       '<div class="tile-foot">' +
+        '<button class="task-go task-aff" type="button" data-action="aff" data-index="' + index +
+          '" data-empty="' + (task.affUrl ? "false" : "true") + '" title="' +
+          (task.affUrl ? "Open the join link for this site" : "Add a join link for this site") + '">' +
+          '<span class="join-ico" aria-hidden="true">+</span>Join</button>' +
         '<button class="task-go" type="button" data-action="go" data-index="' + index + '" data-variant="' +
           (st.hasUrl ? (st.done ? "done" : "ready") : "missing") + '">' +
           (st.hasUrl ? "Open ↗" : "Add link ↗") + '</button>' +
@@ -597,6 +621,19 @@ var FEATURED_SITES = [
     completeTask(index);
   }
 
+  /* The affiliate / join link: for people who are not members of the site yet.
+     It opens the site's join page and does NOT tick the task — joining is not
+     the same as completing today's action. */
+  function launchAff(index) {
+    var task = state.tasks[index];
+    if (!task) return;
+    var url = S.normUrl(task.affUrl);
+    if (!url || !S.isValidUrl(url)) { toast("Add an affiliate link for this task first.", "bad"); openEditor(index); return; }
+    var win = window.open(url, "_blank", "noopener,noreferrer");
+    if (win) { try { win.opener = null; } catch (e) {} }
+    else toast("Your browser blocked the new tab — allow pop-ups for GoalPage.", "bad");
+  }
+
   function undoTask(index) {
     var task = state.tasks[index];
     if (!task) return;
@@ -682,6 +719,8 @@ var FEATURED_SITES = [
     el.fTitle.value = task.title || "";
     el.fOrder.value = String(index + 1);
     el.fUrl.value = task.url || "";
+    if (el.fAff) el.fAff.value = task.affUrl || "";
+    if (el.fBlurb) el.fBlurb.value = task.blurb || "";
 
     /* Every slot is fully editable: rename the site AND paste its link. Nothing
        in the editor is ever disabled — a locked featured slot only means the
@@ -726,6 +765,10 @@ var FEATURED_SITES = [
     task.cooldownHours = hours;
     task.title = title || S.hostOf(rawUrl);
     task.url = rawUrl ? S.normUrl(rawUrl) : "";
+    var rawAff = el.fAff ? el.fAff.value.trim() : "";
+    if (rawAff && !S.isValidUrl(rawAff)) { toast("That affiliate link doesn’t look right — check it and try again.", "bad"); el.fAff.focus(); return; }
+    task.affUrl = rawAff ? S.normUrl(rawAff) : "";
+    task.blurb = el.fBlurb ? el.fBlurb.value.trim().slice(0, 160) : (task.blurb || "");
 
     var num = editingIndex + 1;
     var wanted = parseInt(el.fOrder ? el.fOrder.value : "", 10);
@@ -1139,8 +1182,24 @@ var FEATURED_SITES = [
   var INTRO_KEY = "goalpage.intro";
   var introMoved = false;
 
+  /* The links come first: the intro starts tucked at the bottom. A visitor who
+     wants it back on top can still move it, and that choice is remembered. */
+  var INTRO_VERSION_KEY = "goalpage.introVersion";
+  var INTRO_VERSION = "2";   /* bump to re-apply the default on next visit */
+
   function readIntroPref() {
-    try { return localStorage.getItem(INTRO_KEY) === "bottom"; } catch (e) { return false; }
+    try {
+      /* the first version of this setting saved "top" for anyone who clicked
+         the old button, and it sticks forever. When the version is behind,
+         ignore that old choice and start the intro at the bottom again. */
+      if (localStorage.getItem(INTRO_VERSION_KEY) !== INTRO_VERSION) {
+        localStorage.setItem(INTRO_VERSION_KEY, INTRO_VERSION);
+        localStorage.removeItem(INTRO_KEY);
+        return true;
+      }
+      var v = localStorage.getItem(INTRO_KEY);
+      return v === null ? true : v === "bottom";
+    } catch (e) { return true; }
   }
   function saveIntroPref() {
     try { localStorage.setItem(INTRO_KEY, introMoved ? "bottom" : "top"); } catch (e) {}
@@ -1159,7 +1218,6 @@ var FEATURED_SITES = [
 
   function applyIntro() {
     if (!el.hero) return;
-    if (!hasSavedLink()) introMoved = false;   /* nothing saved yet: always show it on top */
     var home = introMoved ? el.introSlotBottom : el.introSlotTop;
     var away = introMoved ? el.introSlotTop : el.introSlotBottom;
     if (home && el.hero.parentNode !== home) home.appendChild(el.hero);
@@ -1167,11 +1225,18 @@ var FEATURED_SITES = [
     if (home) home.hidden = false;
 
     el.hero.classList.toggle("is-tucked", introMoved);
-    if (el.introTuck) el.introTuck.hidden = !introMoved;
+    /* the footer toggle is always there, pointing the other way */
+    if (el.introTuck) el.introTuck.hidden = false;
+    if (el.introUpBtn) el.introUpBtn.textContent = introMoved ? "Move intro back up" : "Move intro to the bottom";
+    if (el.introTuckText) {
+      el.introTuckText.textContent = introMoved
+        ? "Your sites are up top. The intro and board-link section has moved to the bottom of the page."
+        : "The intro is up top. Your sites and board-link section are down here.";
+    }
     if (el.introDownBar) {
-      var showDown = !introMoved && hasSavedLink();
-      if (showDown) el.introDownBar.removeAttribute("hidden");
-      else el.introDownBar.setAttribute("hidden", "");
+      /* the intro now starts at the bottom, so this bar has nothing to offer:
+         the footer's "Move intro back up" covers the other direction */
+      el.introDownBar.setAttribute("hidden", "");
     }
   }
 
@@ -1476,6 +1541,7 @@ var FEATURED_SITES = [
     var index = parseInt(btn.dataset.index, 10);
     var action = btn.dataset.action;
     if (action === "go") { event.preventDefault(); launch(index); }
+    else if (action === "aff") { event.preventDefault(); launchAff(index); }
     else if (action === "edit") { event.preventDefault(); openEditor(index); }
     else if (action === "undo") { event.preventDefault(); undoTask(index); }
     else if (action === "join-team") { event.preventDefault(); openTeamDialog(); }
@@ -1584,7 +1650,9 @@ var FEATURED_SITES = [
   if (el.teamAlt) el.teamAlt.addEventListener("click", function () { openTeamDialog(true); });
   if (el.codeBack) el.codeBack.addEventListener("click", function () { openTeamDialog(false); });
   if (el.codeForm) el.codeForm.addEventListener("submit", submitCode);
-  if (el.introUpBtn) el.introUpBtn.addEventListener("click", function () { moveIntro(false); });
+  /* one button, two directions: whichever way the intro is, this sends it the
+     other way */
+  if (el.introUpBtn) el.introUpBtn.addEventListener("click", function () { moveIntro(!introMoved); });
   if (el.introDownBtn) el.introDownBtn.addEventListener("click", function () { moveIntro(true); });
   el.downloadBtn.addEventListener("click", downloadBackup);
   el.restoreBtn.addEventListener("click", restoreBackup);
